@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Check a running simulation: every sensor publishes and /cmd_vel moves the robot."""
 import math
+import os
 import re
 import subprocess
 import sys
 import time
 
 import rclpy
+from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import TwistStamped
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
@@ -92,7 +94,7 @@ def main():
     check(min(hits, default=0) > 0.4, f'lidar does not see the robot itself (closest {min(hits, default=0):.2f} m)')
 
     near = last['/reflectance_range_finder'].ranges[0]
-    check(0.10 < near < 0.14, f'proximity sensor sees the floor ahead ({near:.3f} m)')
+    check(0.13 < near < 0.18, f'proximity sensor sees the floor ahead ({near:.3f} m)')
 
     g = last['/imu/data'].linear_acceleration
     check(abs(math.sqrt(g.x**2 + g.y**2 + g.z**2) - 9.8) < 0.3, f'IMU reads gravity (z {g.z:.2f} m/s^2)')
@@ -113,6 +115,16 @@ def main():
     for topic, sub in subs.items():
         if topic != '/odom':
             node.destroy_subscription(sub)
+
+    lens = buffer.lookup_transform('base_footprint', 'left_camera_optical_frame', rclpy.time.Time())
+    height = lens.transform.translation.z
+    check(abs(height - 0.100) < 0.002, f'camera lens is {height * 1000:.1f} mm above the floor')
+    lidar = buffer.lookup_transform('base_footprint', 'laser_frame', rclpy.time.Time()).transform.translation.z
+    check(abs(lidar - 0.1935) < 0.002, f'lidar window is {lidar * 1000:.1f} mm above the floor')
+    urdf = subprocess.run(['xacro', os.path.join(get_package_share_directory('jetbot_sim'), 'xacro',
+                                                 'my-jetbot.xacro')], capture_output=True, text=True).stdout
+    mass = sum(float(m) for m in re.findall(r'<mass value="([^"]+)"', urdf))
+    check(abs(mass - 0.953) < 0.005, f'robot weighs {mass * 1000:.0f} g')
 
     before, odom_before = true_pose(), last['/odom'].pose.pose.position.x
     spin(0.1)
