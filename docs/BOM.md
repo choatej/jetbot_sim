@@ -18,8 +18,7 @@
 
 Still to identify: the Jetson Nano revision.
 
-The RTL8811AU has no driver in the Jetson Nano's stock kernel as far as we know, so
-keep note of the installed one before reflashing the SD card.
+The RTL8811AU driver (`rtl8821au`) is part of NVIDIA's kernel package in JetPack 4.6.1.
 
 ## Battery shield ratings
 
