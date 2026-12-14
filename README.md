@@ -36,7 +36,7 @@ The NVIDIA runtime is used when the proprietary driver is loaded. Otherwise
 | `/imu/data` | `sensor_msgs/Imu` |
 | `/reflectance_range_finder` | `sensor_msgs/LaserScan` with a single ray, 20 cm reach |
 
-Parts are listed in [docs/BOM.md](docs/BOM.md).
+Parts are listed in [docs/BOM.md](docs/BOM.md). What comes next is in [docs/PLAN.md](docs/PLAN.md).
 
 The camera lenses are 33.3 mm apart, centre to centre (`stereo_baseline:=`).
 
