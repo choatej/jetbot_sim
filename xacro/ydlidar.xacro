@@ -44,7 +44,8 @@
       </link>
 
       <joint name="${name}_ydlidar_top_joint" type="fixed">
-        <origin rpy="0 0 0" xyz="0.018 0 0.016" />
+        <!-- puts the scan window 193.5 mm above the floor: 53 mm over the top plate -->
+        <origin rpy="0 0 0" xyz="0.018 0 0.0126" />
         <parent link="${name}_ydlidar_box_link" />
         <child link="${name}_ydlidar_top_link" />
       </joint>

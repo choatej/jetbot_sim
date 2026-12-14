@@ -16,6 +16,8 @@
     <xacro:property name="axle_z" value="-0.008125"/>
     <!-- how far the wheel axles are ahead of the middle of the chassis -->
     <xacro:property name="axle_x" value="0.047135"/>
+    <!-- camera lens height above the floor, measured on the robot -->
+    <xacro:property name="camera_lens_height" value="0.100"/>
     <xacro:property name="caster_radius" value="0.0075"/>
     <!-- distance between the two camera lens centres, measured on the robot -->
     <xacro:arg name="stereo_baseline" default="0.0333"/>
@@ -27,6 +29,25 @@
     -->
     <xacro:arg name="camera_down_angle" default="32.7"/>
     <xacro:property name="camera_down_angle" value="${radians($(arg camera_down_angle))}"/>
+
+    <xacro:macro name="part" params="name parent mass size xyz rgba">
+        <link name="${name}_link">
+            <visual>
+                <geometry><box size="${size}"/></geometry>
+                <material name="${name}_colour"><color rgba="${rgba}"/></material>
+            </visual>
+            <collision>
+                <geometry><box size="${size}"/></geometry>
+            </collision>
+            <xacro:box_inertial mass="${mass}" x="${float(size.split()[0])}"
+                                y="${float(size.split()[1])}" z="${float(size.split()[2])}"/>
+        </link>
+        <joint name="${name}_joint" type="fixed">
+            <origin xyz="${xyz}"/>
+            <parent link="${parent}"/>
+            <child link="${name}_link"/>
+        </joint>
+    </xacro:macro>
 
     <!-- on the ground, midway between the wheels: the point the robot turns about -->
     <link name="base_footprint"/>
@@ -264,7 +285,8 @@
 
     <!-- pitched so the cameras look forward and down -->
     <joint name="camera_plate_joint" type="fixed">
-        <origin rpy="0 ${camera_down_angle - pi/2} 0" xyz="0.075 0 0.01" />
+        <origin rpy="0 ${camera_down_angle - pi/2} 0"
+                xyz="0.075 0 ${camera_lens_height - (wheel_radius - axle_z) - 0.041 + 0.017*sin(camera_down_angle)}" />
         <parent link="level2_link" />
         <child link="camera_plate_link" />
     </joint>
@@ -295,7 +317,7 @@
             name ="standoff16"
             radius = "0.0025"
             length = "0.002"
-            mass = "0.5"
+            mass = "0.0004"
             parent = "level3_link"
             joint_origin_xyz = "0.0275 -0.02 0.0065"
         />
@@ -314,6 +336,19 @@
         joint_origin_xyz = "-0.028 ${stereo_baseline / 2} -0.002"
         joint_origin_rpy = "0 0 0"
     />
+
+    <!--
+      Heavy parts, as plain boxes. Masses are estimates, chosen so the whole
+      robot weighs the measured 953 g.
+    -->
+    <xacro:part name="battery" parent="base_link" mass="0.150" size="0.098 0.048 0.022"
+                xyz="-0.01 0 0.0125" rgba="0.6 0.2 0.5 1"/>
+    <xacro:part name="jetson" parent="level2_link" mass="0.249" size="0.100 0.080 0.030"
+                xyz="-0.005 0 0.0165" rgba="0.15 0.15 0.15 1"/>
+    <xacro:part name="left_motor" parent="base_link" mass="0.030" size="0.065 0.022 0.019"
+                xyz="${axle_x - 0.02} 0.037 ${axle_z}" rgba="0.9 0.8 0.1 1"/>
+    <xacro:part name="right_motor" parent="base_link" mass="0.030" size="0.065 0.022 0.019"
+                xyz="${axle_x - 0.02} -0.037 ${axle_z}" rgba="0.9 0.8 0.1 1"/>
 
     <xacro:jetbot_ros2_control/>
 </robot>

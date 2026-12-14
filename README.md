@@ -40,14 +40,24 @@ Parts are listed in [docs/BOM.md](docs/BOM.md).
 
 The camera lenses are 33.3 mm apart, centre to centre (`stereo_baseline:=`).
 
-## Values to measure on the real robot
+## Measured on the robot
+
+| Value | |
+|---|---|
+| Camera lens spacing, centre to centre | 33.3 mm |
+| Camera lens height | 100 mm |
+| Lidar window height | 193.5 mm (53 mm above the top plate) |
+| Camera and proximity sensor downward tilt | 30 to 33 degrees (model: 32.7, `camera_down_angle:=`) |
+| Wheel track | 125 mm |
+| Wheel axle behind the front of the bottom plate | about 23 mm |
+| Total weight | 953 g |
+
+## Still to check
 
 | Value | Model uses | Where |
 |---|---|---|
-| Camera and proximity sensor downward tilt | 32.7 degrees (unverified) | `camera_down_angle:=` launch argument |
+| Masses of battery, Jetson and motors | estimates adding up to the total | `xacro/my-jetbot.xacro` |
 | Camera field of view | 136 degrees horizontal, no distortion | `xacro/camera.xacro` |
-| Wheel track (centre to centre) | 0.125 m | `xacro/my-jetbot.xacro`, `config/controllers.yaml` |
 | Top speed and acceleration | 0.4 m/s, 1 m/s^2 (guess) | `config/controllers.yaml` |
 | Rear caster height | set level with the wheels | `caster_ball_joint` |
-| `standoff16` mass | 0.5 kg, looks like a typo | `xacro/my-jetbot.xacro` |
 | Proximity sensor position | on the camera mount, below the left camera | `xacro/my-jetbot.xacro` |
