@@ -20,17 +20,8 @@ Still to identify: the Jetson Nano revision and the Wi-Fi adapter model.
 
 ## Battery shield ratings
 
-From the product page:
+Printed on the board: **5 V at 3 A**, **3 V at 1 A**.
 
-| | |
-|---|---|
-| 5 V output | 2 A |
-| 3 V output | 1 A |
-| Input | micro USB, 5 to 8 V |
-| Charging current | 0.5 A |
-| Protection | over-charge and over-discharge |
-| Size | 9.8 x 2.9 cm |
-
-The listed size is too narrow for two 18650 cells side by side, and the robot's
-board holds two. These ratings may be for the one-cell model, so check them
-against the markings on the board.
+The product page also lists a micro USB input (5 to 8 V), 0.5 A charging, and
+over-charge and over-discharge protection. It gives 2 A at 5 V and a size too
+narrow for two cells, so it probably describes a different version. Trust the board.
