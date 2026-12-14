@@ -5,7 +5,7 @@
     <xacro:include filename="$(find jetbot_sim)/xacro/wheel.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/base-plate.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/ydlidar.xacro"/>
-    <xacro:include filename="$(find jetb3ot_sim)/xacro/camera.xacro"/>
+    <xacro:include filename="$(find jetbot_sim)/xacro/camera.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/imu.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/reflectance-sensor.xacro"/>
 
@@ -16,7 +16,7 @@
     <xacro:base-plate
         name = "base"
         parent = "odom"
-        joint_origin_xyz = "0 0 0"
+        joint_origin_xyz = "0 0 0.04"
     />
 
     <xacro:standoff
@@ -245,7 +245,7 @@
     />
 
     <xacro:ydlidar
-        name = "primary"
+        name = "default"
         parent = "standoff14"
         joint_origin_xyz = "-0.04 -0.032 0.0215"
     />

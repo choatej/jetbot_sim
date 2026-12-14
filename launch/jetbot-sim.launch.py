@@ -114,15 +114,19 @@ def generate_gazebo_description():
     )
 
 
-def generate_launch_description():
+def generate_joint_state_publisher_node():
     logging.debug('starting generate_launch_description')
-    # joint_state_publisher = Node(
-    #     package='joint_state_publisher',
-    #     executable='joint_state_publisher',
-    #     output='screen'
-    # )
+    return Node(
+        package='joint_state_publisher',
+        executable='joint_state_publisher',
+        output='screen'
+    )
+
+
+def generate_launch_description():
 
     return LaunchDescription([
+        generate_joint_state_publisher_node(),
         generate_robot_state_publisher_node(),
         generate_robot_spawn(),
         generate_static_transform_publisher_node(),
