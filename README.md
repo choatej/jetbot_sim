@@ -43,10 +43,10 @@ Parts are listed in [docs/BOM.md](docs/BOM.md).
 | Value | Model uses | Where |
 |---|---|---|
 | Distance between camera lenses | 0.06 m (guess) | `stereo_baseline:=` launch argument |
-| Camera downward tilt | about 33 degrees | `camera_plate_joint` in `xacro/my-jetbot.xacro` |
+| Camera and proximity sensor downward tilt | 32.7 degrees (unverified) | `camera_down_angle:=` launch argument |
 | Camera field of view | 136 degrees horizontal, no distortion | `xacro/camera.xacro` |
 | Wheel track (centre to centre) | 0.125 m | `xacro/my-jetbot.xacro`, `config/controllers.yaml` |
 | Top speed and acceleration | 0.4 m/s, 1 m/s^2 (guess) | `config/controllers.yaml` |
 | Rear caster height | set level with the wheels | `caster_ball_joint` |
 | `standoff16` mass | 0.5 kg, looks like a typo | `xacro/my-jetbot.xacro` |
-| Proximity sensor position | below the right camera, facing ahead | `xacro/my-jetbot.xacro` |
+| Proximity sensor position | on the camera mount, below the left camera | `xacro/my-jetbot.xacro` |
