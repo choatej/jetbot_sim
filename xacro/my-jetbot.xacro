@@ -14,6 +14,8 @@
     <xacro:property name="wheel_radius" value="0.0325"/>
     <!-- height of the wheel axles relative to base_link -->
     <xacro:property name="axle_z" value="-0.008125"/>
+    <!-- how far the wheel axles are ahead of the middle of the chassis -->
+    <xacro:property name="axle_x" value="0.047135"/>
     <xacro:property name="caster_radius" value="0.0075"/>
     <!-- distance between the two camera lens centres, measured on the robot -->
     <xacro:arg name="stereo_baseline" default="0.0333"/>
@@ -26,14 +28,14 @@
     <xacro:arg name="camera_down_angle" default="32.7"/>
     <xacro:property name="camera_down_angle" value="${radians($(arg camera_down_angle))}"/>
 
-    <!-- on the ground, under the middle of the robot -->
+    <!-- on the ground, midway between the wheels: the point the robot turns about -->
     <link name="base_footprint"/>
 
     <!-- robot base -->
     <xacro:base-plate
         name = "base"
         parent = "base_footprint"
-        joint_origin_xyz = "0 0 ${wheel_radius - axle_z}"
+        joint_origin_xyz = "${-axle_x} 0 ${wheel_radius - axle_z}"
     />
 
     <xacro:standoff
@@ -125,13 +127,13 @@
     <xacro:wheel
         name = "left_wheel"
         parent = "base_link"
-        joint_origin_xyz = "0.047135 0.0625 -0.008125"
+        joint_origin_xyz = "${axle_x} 0.0625 ${axle_z}"
     />
 
     <xacro:wheel
         name = "right_wheel"
         parent = "base_link"
-        joint_origin_xyz = "0.047135 -0.0625 -0.008125"
+        joint_origin_xyz = "${axle_x} -0.0625 ${axle_z}"
     />
 
     <xacro:standoff

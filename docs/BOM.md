@@ -25,3 +25,5 @@ Printed on the board: **5 V at 3 A**, **3 V at 1 A**.
 The product page also lists a micro USB input (5 to 8 V), 0.5 A charging, and
 over-charge and over-discharge protection. It gives 2 A at 5 V and a size too
 narrow for two cells, so it probably describes a different version. Trust the board.
+
+The board measures 48 mm wide.
