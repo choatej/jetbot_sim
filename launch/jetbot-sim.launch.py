@@ -31,6 +31,7 @@ def generate_launch_description():
     robot_description = ParameterValue(Command([
         'xacro ', PathJoinSubstitution([share, 'xacro', 'my-jetbot.xacro']),
         ' stereo_baseline:=', LaunchConfiguration('stereo_baseline'),
+        ' camera_down_angle:=', LaunchConfiguration('camera_down_angle'),
     ]), value_type=str)
 
     robot_state_publisher = Node(
@@ -77,6 +78,8 @@ def generate_launch_description():
         DeclareLaunchArgument('rviz', default_value='true'),
         DeclareLaunchArgument('world', default_value=PathJoinSubstitution([share, 'worlds', 'room.sdf'])),
         DeclareLaunchArgument('stereo_baseline', default_value='0.06', description='Metres between camera lenses'),
+        DeclareLaunchArgument('camera_down_angle', default_value='32.7',
+                              description='Degrees the camera mount points below horizontal'),
         OpaqueFunction(function=gazebo),
         robot_state_publisher,
         spawn_robot,

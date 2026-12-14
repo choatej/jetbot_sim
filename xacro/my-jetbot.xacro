@@ -19,6 +19,13 @@
     <xacro:arg name="stereo_baseline" default="0.06"/>
     <xacro:property name="stereo_baseline" value="$(arg stereo_baseline)"/>
 
+    <!--
+      How far the camera mount points below horizontal, in degrees. The cameras
+      and the proximity sensor share it. Measure this on the robot.
+    -->
+    <xacro:arg name="camera_down_angle" default="32.7"/>
+    <xacro:property name="camera_down_angle" value="${radians($(arg camera_down_angle))}"/>
+
     <!-- on the ground, under the middle of the robot -->
     <link name="base_footprint"/>
 
@@ -253,9 +260,9 @@
         <xacro:box_inertial mass="0.008" x="0.022" y="${stereo_baseline + 0.025}" z="0.003"/>
     </link>
 
-    <!-- pitched so the cameras look forward and about 33 degrees down -->
+    <!-- pitched so the cameras look forward and down -->
     <joint name="camera_plate_joint" type="fixed">
-        <origin rpy="0 -1 0" xyz="0.075 0 0.01" />
+        <origin rpy="0 ${camera_down_angle - pi/2} 0" xyz="0.075 0 0.01" />
         <parent link="level2_link" />
         <child link="camera_plate_link" />
     </joint>
@@ -298,12 +305,12 @@
         joint_origin_rpy = "0 0 1.5708"
     />
 
-    <!-- front, below the right camera, facing straight ahead -->
+    <!-- on the camera mount, below the left camera, looking the same way -->
     <xacro:reflectance-sensor
         name = "front"
-        parent = "level2_link"
-        joint_origin_xyz = "0.085 ${-stereo_baseline / 2} -0.02"
-        joint_origin_rpy = "0 ${-pi/2} 0"
+        parent = "camera_plate_link"
+        joint_origin_xyz = "-0.028 ${stereo_baseline / 2} -0.002"
+        joint_origin_rpy = "0 0 0"
     />
 
     <xacro:jetbot_ros2_control/>
