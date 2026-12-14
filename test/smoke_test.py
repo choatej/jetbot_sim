@@ -91,8 +91,8 @@ def main():
     check(len(hits) > 0.9 * len(scan.ranges), f'lidar sees the room ({len(hits)}/{len(scan.ranges)} returns)')
     check(min(hits, default=0) > 0.4, f'lidar does not see the robot itself (closest {min(hits, default=0):.2f} m)')
 
-    floor = last['/reflectance_range_finder'].ranges[0]
-    check(0.08 < floor < 0.3, f'range sensor sees the floor at {floor:.3f} m')
+    near = last['/reflectance_range_finder'].ranges[0]
+    check(not math.isfinite(near), f'proximity sensor reports nothing in open space ({near:.3f})')
 
     g = last['/imu/data'].linear_acceleration
     check(abs(math.sqrt(g.x**2 + g.y**2 + g.z**2) - 9.8) < 0.3, f'IMU reads gravity (z {g.z:.2f} m/s^2)')
@@ -138,6 +138,19 @@ def main():
     check(1.35 < turned < 1.65, f'turns left in place ({turned:.2f} rad for 1.5 s at 1 rad/s)')
     odom_turned = math.remainder(odom_yaw() - odom_before, 2 * math.pi)
     check(abs(odom_turned - turned) < 0.1, f'odometry heading agrees ({odom_turned:.2f} rad)')
+
+    # Put the robot so the proximity sensor is 10 cm from the east wall (inner face at x = 1.95)
+    subprocess.run(['gz', 'service', '-s', '/world/room/set_pose', '--reqtype', 'gz.msgs.Pose',
+                    '--reptype', 'gz.msgs.Boolean', '--timeout', '5000', '--req',
+                    'name: "jetbot", position: {x: 1.764, y: 0, z: 0.005}'], check=True, capture_output=True)
+    last.pop('/reflectance_range_finder', None)
+    node.create_subscription(LaserScan, '/reflectance_range_finder',
+                             lambda m: last.__setitem__('/reflectance_range_finder', m), qos_profile_sensor_data)
+    spin(1.0)
+    last.pop('/reflectance_range_finder', None)
+    spin(0.5)
+    near = last['/reflectance_range_finder'].ranges[0] if '/reflectance_range_finder' in last else math.nan
+    check(0.08 < near < 0.12, f'proximity sensor sees a wall 10 cm ahead ({near:.3f} m)')
 
 
 main()
