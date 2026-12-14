@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="jetbot">
 
+    <xacro:include filename="$(find jetbot_sim)/xacro/inertial.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/standoff.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/wheel.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/base-plate.xacro"/>
@@ -8,15 +9,24 @@
     <xacro:include filename="$(find jetbot_sim)/xacro/camera.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/imu.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/reflectance-sensor.xacro"/>
+    <xacro:include filename="$(find jetbot_sim)/xacro/ros2_control.xacro"/>
 
-    <!-- odom, so base_link can have inertia -->
-    <link name="odom"/>
+    <xacro:property name="wheel_radius" value="0.0325"/>
+    <!-- height of the wheel axles relative to base_link -->
+    <xacro:property name="axle_z" value="-0.008125"/>
+    <xacro:property name="caster_radius" value="0.0075"/>
+    <!-- distance between the two camera lenses. Measure this on the robot. -->
+    <xacro:arg name="stereo_baseline" default="0.06"/>
+    <xacro:property name="stereo_baseline" value="$(arg stereo_baseline)"/>
+
+    <!-- on the ground, under the middle of the robot -->
+    <link name="base_footprint"/>
 
     <!-- robot base -->
     <xacro:base-plate
         name = "base"
-        parent = "odom"
-        joint_origin_xyz = "0 0 0.04"
+        parent = "base_footprint"
+        joint_origin_xyz = "0 0 ${wheel_radius - axle_z}"
     />
 
     <xacro:standoff
@@ -146,11 +156,7 @@
             <box size="0.023 0.01 0.008"/>
           </geometry>
         </collision>
-        <inertial>
-          <mass value="0.003"/>
-          <origin rpy="0 0 0" xyz="0 0 0"/>
-          <inertia ixx="0.0008333333333333335" ixy="0" ixz="0" iyy="0.0008333333333333335" iyz="0" izz="0.0008333333333333335"/>
-        </inertial>
+        <xacro:box_inertial mass="0.003" x="0.023" y="0.05" z="0.008"/>
     </link>
 
     <joint name="caster_plate_joint" type="fixed">
@@ -161,52 +167,34 @@
 
     <link name="caster_ball_link">
         <visual>
-          <origin xyz="0 0 0" rpy="0 0 0"/>
           <geometry>
-            <sphere radius="0.0075"/>
+            <sphere radius="${caster_radius}"/>
           </geometry>
-          <material name="silver">
-            <color rgba="0.75 0.75 0.75 1.0"/>
-          </material>
+          <material name="silver"><color rgba="0.75 0.75 0.75 1.0"/></material>
         </visual>
         <collision>
-          <origin xyz="0 0 0" rpy="0 0 0"/>
           <geometry>
-            <sphere radius="0.0075"/>
+            <sphere radius="${caster_radius}"/>
           </geometry>
         </collision>
-        <inertial>
-          <mass value="0.015"/>
-          <origin xyz="0 0 0" rpy="0 0 0"/>
-          <inertia ixx="0.00001" ixy="0.0" ixz="0.0" iyy="0.00001" iyz="0.0" izz="0.00001"/>
-        </inertial>
+        <xacro:sphere_inertial mass="0.015" radius="${caster_radius}"/>
     </link>
 
-    <joint name="caster_ball_roll_joint" type="continuous">
-        <parent link="caster_plate_link"/>
+    <!--
+      The height is set so the ball touches the ground together with the wheels.
+      The measured standoff and plate stack would put it 8.6 mm lower, which
+      tips the robot (and the lidar) nose down.
+    -->
+    <joint name="caster_ball_joint" type="fixed">
+        <parent link="base_link"/>
         <child link="caster_ball_link"/>
-        <!-- <origin rpy="0 0 0" xyz="-0.055 0 -0.0115"/> -->
-        <origin rpy="0 0 0" xyz="0 0 -0.0115"/>
-        <axis xyz="1 0 0" />
+        <origin rpy="0 0 0" xyz="-0.05477 0 ${axle_z - wheel_radius + caster_radius}"/>
     </joint>
 
-    <link name="caster_ball_pitch_link" />
-
-    <joint name="caster_ball_pitch_joint" type="continuous">
-        <parent link="caster_ball_link"/>
-        <child link="caster_ball_pitch_link"/>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <axis xyz="0 1 0"/>
-    </joint>
-
-    <link name="caster_ball_yaw_link" />
-
-    <joint name="caster_ball_yaw_joint" type="continuous">
-        <parent link="caster_ball_pitch_link"/>
-        <child link="caster_ball_yaw_link"/>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <axis xyz="0 0 1"/>
-    </joint>
+    <gazebo reference="caster_ball_link">
+        <mu1>0.0</mu1>
+        <mu2>0.0</mu2>
+    </gazebo>
 
     <xacro:standoff
         name = "standoff11"
@@ -253,36 +241,36 @@
     <link name="camera_plate_link">
         <visual>
           <geometry>
-            <box size="0.022 0.072 0.003"/>
+            <box size="0.022 ${stereo_baseline + 0.025} 0.003"/>
           </geometry>
+          <material name="black"><color rgba="0.05 0.05 0.05 1"/></material>
         </visual>
         <collision>
           <geometry>
-            <box size="0.022 0.072 0.003"/>
+            <box size="0.022 ${stereo_baseline + 0.025} 0.003"/>
           </geometry>
         </collision>
-        <inertial>
-          <mass value="0.008"/>
-          <origin rpy="0 0 0" xyz="0 0 0"/>
-          <inertia ixx="0.0008333333333333335" ixy="0" ixz="0" iyy="0.0008333333333333335" iyz="0" izz="0.0008333333333333335"/>
-        </inertial>
+        <xacro:box_inertial mass="0.008" x="0.022" y="${stereo_baseline + 0.025}" z="0.003"/>
     </link>
 
+    <!-- pitched so the cameras look forward and about 33 degrees down -->
     <joint name="camera_plate_joint" type="fixed">
         <origin rpy="0 -1 0" xyz="0.075 0 0.01" />
         <parent link="level2_link" />
         <child link="camera_plate_link" />
-      </joint>
-
-      <gazebo reference="camera_plate_link">
-        <material>Gazebo/Black</material>
-      </gazebo>
+    </joint>
 
     <xacro:camera
-        name = "front_camera"
+        name = "left"
         parent = "camera_plate_link"
-        joint_origin_xyz = "0 -0.014 -0.002"
-        joint_origin_rpy = "0 0 0"
+        joint_origin_xyz = "0 ${stereo_baseline / 2} -0.002"
+    />
+
+    <xacro:camera
+        name = "right"
+        parent = "camera_plate_link"
+        joint_origin_xyz = "0 ${-stereo_baseline / 2} -0.002"
+        tx = "${-camera_fx * stereo_baseline}"
     />
 
     <xacro:standoff
@@ -313,64 +301,8 @@
     <xacro:reflectance-sensor
         name = "front"
         parent = "camera_plate_link"
-        joint_origin_xyz = "-0.01 0.014 -0.002"
+        joint_origin_xyz = "-0.01 0 -0.002"
     />
 
-<!-- PLUGINS -->
-<!-- JOINT PUBLISHER -->
-<gazebo>
-  <plugin name="jetbot_joint_state" filename="libgazebo_ros_joint_state_publisher.so">
-    <update_rate>30</update_rate>
-    <joint_name>left_wheel_joint</joint_name>
-    <joint_name>right_wheel_joint</joint_name>
-    <joint_name>caster_ball_yaw_joint</joint_name>
-    <joint_name>caster_ball_roll_joint</joint_name>
-    <joint_name>caster_ball_pitch_joint</joint_name>
-  </plugin>
-</gazebo>
-
-<!-- Differential drive -->
-<gazebo>
-  <plugin filename="libgazebo_ros_diff_drive.so" name="differential_drive_controller">
-    <!-- wheels -->
-    <left_joint>left_wheel_joint</left_joint>
-    <right_joint>right_wheel_joint</right_joint>
-    <!-- kinematics -->
-    <wheel_separation>0.13</wheel_separation>
-    <wheel_diameter>0.065</wheel_diameter>
-    <!-- limits -->
-    <max_wheel_torque>1.0</max_wheel_torque>
-    <max_wheel_acceleration>2.0</max_wheel_acceleration>
-    <!-- output -->
-    <publish_odom>true</publish_odom>
-    <publish_odom_tf>true</publish_odom_tf>
-    <odometry_frame>odom</odometry_frame>
-    <robot_base_frame>base_link</robot_base_frame>
-    <!-- cmd_vel topic -->
-    <command_topic>/cmd_vel</command_topic>
-  </plugin>
-</gazebo>
-
-<!-- Position Config -->
-<ros2_control name="GazeboSystem" type="system">
-  <hardware>
-    <plugin>gazebo_ros2_control/GazeboSystem</plugin>
-  </hardware>
-  <joint name="default_ydlidar_top_joint">
-    <command_interface name="position">
-      <param name="min">-0.05</param>
-      <param name="max">0.0</param>
-    </command_interface>
-    <state_interface name="position"/>
-    <state_interface name="velocity"/>
-    <state_interface name="effort"/>
-  </joint>
-</ros2_control>
-
-<gazebo>
-  <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
-    <parameters>$(find jetbot_sim)/config/controller_position_velocity.yaml</parameters>
-    <robot_param_node>robot_state_publisher</robot_param_node>
-  </plugin>
-</gazebo>
+    <xacro:jetbot_ros2_control/>
 </robot>

@@ -1,47 +1,49 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="imu">
     <xacro:macro name="imu" params="name parent joint_origin_xyz joint_origin_rpy">
-
-       <!-- Define the IMU link -->
         <link name="${name}_imu_link">
             <visual>
-                <origin xyz="0 0 0" rpy="0 0 0"/>
                 <geometry>
                     <box size="0.026 0.0155 0.002"/>
                 </geometry>
+                <material name="green"><color rgba="0.1 0.6 0.2 1"/></material>
             </visual>
             <collision>
-                <origin xyz="0 0 0" rpy="0 0 0"/>
                 <geometry>
                     <box size="0.026 0.0155 0.002"/>
                 </geometry>
             </collision>
-            <inertial>
-                <mass value="0.002"/>
-                <origin xyz="0 0 0" rpy="0 0 0"/>
-                <inertia ixx="0.00001" ixy="0.0" ixz="0.0" iyy="0.00001" iyz="0.0" izz="0.00001"/>
-            </inertial>
+            <xacro:box_inertial mass="0.002" x="0.026" y="0.0155" z="0.002"/>
         </link>
 
-        <!-- Joint to attach the IMU to the robot -->
         <joint name="${name}_imu_joint" type="fixed">
             <parent link="${parent}"/>
             <child link="${name}_imu_link"/>
             <origin rpy="${joint_origin_rpy}" xyz="${joint_origin_xyz}" />
         </joint>
 
-        <!-- Sensor plugin for Gazebo simulation -->
         <gazebo reference="${name}_imu_link">
-            <material>Gazebo/Green</material>
-            <plugin name="imu_sensor_controller" filename="libgazebo_ros_imu.so">
-                <alwaysOn>true</alwaysOn>
-                <updateRate>100.0</updateRate>
-                <bodyName>imu_link</bodyName>
-                <topicName>/imu/data</topicName>
-                <gaussianNoise>0.01</gaussianNoise>
-                <xyzOffset>0 0 0</xyzOffset>
-                <rpyOffset>0 0 0</rpyOffset>
-            </plugin>
+            <sensor type="imu" name="${name}_imu">
+                <always_on>true</always_on>
+                <update_rate>100</update_rate>
+                <topic>imu/data</topic>
+                <gz_frame_id>${name}_imu_link</gz_frame_id>
+                <imu>
+                    <angular_velocity>
+                        <x><noise type="gaussian"><stddev>0.002</stddev></noise></x>
+                        <y><noise type="gaussian"><stddev>0.002</stddev></noise></y>
+                        <z><noise type="gaussian"><stddev>0.002</stddev></noise></z>
+                    </angular_velocity>
+                    <linear_acceleration>
+                        <x><noise type="gaussian"><stddev>0.01</stddev></noise></x>
+                        <y><noise type="gaussian"><stddev>0.01</stddev></noise></y>
+                        <z><noise type="gaussian"><stddev>0.01</stddev></noise></z>
+                    </linear_acceleration>
+                </imu>
+            </sensor>
+        </gazebo>
+        <gazebo reference="${name}_imu_joint">
+            <preserveFixedJoint>true</preserveFixedJoint>
         </gazebo>
     </xacro:macro>
 </robot>
