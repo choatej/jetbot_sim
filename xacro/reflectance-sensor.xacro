@@ -1,7 +1,11 @@
 <?xml version="1.0"?>
-<!-- Single-ray range sensor. It looks the same way as the cameras. -->
+<!--
+  SparkFun VCNL4040 proximity sensor, modelled as a single ray with its 20 cm reach.
+  The real part reports reflected-light counts, not metres, so a driver for the
+  robot will not produce the same message without a calibration.
+-->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="reflectance-sensor">
-    <xacro:macro name="reflectance-sensor" params="name parent joint_origin_xyz">
+    <xacro:macro name="reflectance-sensor" params="name parent joint_origin_xyz joint_origin_rpy">
         <link name="${name}_reflectance_sensor_link">
             <visual>
                 <geometry>
@@ -19,7 +23,7 @@
         <joint name="${name}_reflectance_sensor_joint" type="fixed">
             <parent link="${parent}"/>
             <child link="${name}_reflectance_sensor_link"/>
-            <origin rpy="0 0 0" xyz="${joint_origin_xyz}"/>
+            <origin rpy="${joint_origin_rpy}" xyz="${joint_origin_xyz}"/>
         </joint>
 
         <link name="${name}_range_frame">
@@ -46,9 +50,9 @@
                         </horizontal>
                     </scan>
                     <range>
-                        <min>0.02</min>
-                        <max>10.0</max>
-                        <resolution>0.01</resolution>
+                        <min>0.01</min>
+                        <max>0.2</max>
+                        <resolution>0.001</resolution>
                     </range>
                 </lidar>
             </sensor>

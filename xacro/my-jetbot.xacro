@@ -298,10 +298,12 @@
         joint_origin_rpy = "0 0 1.5708"
     />
 
+    <!-- front, below the right camera, facing straight ahead -->
     <xacro:reflectance-sensor
         name = "front"
-        parent = "camera_plate_link"
-        joint_origin_xyz = "-0.01 0 -0.002"
+        parent = "level2_link"
+        joint_origin_xyz = "0.085 ${-stereo_baseline / 2} -0.02"
+        joint_origin_rpy = "0 ${-pi/2} 0"
     />
 
     <xacro:jetbot_ros2_control/>

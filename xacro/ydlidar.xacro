@@ -1,10 +1,10 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="ydlidar">
-    <!-- Scan figures are the YDLIDAR X4 datasheet values. Check them against the unit on the robot. -->
+    <!-- Scan figures from the YDLIDAR X2 datasheet: 3000 samples/s at a typical 7 Hz. -->
     <xacro:property name="lidar_rate" value="7"/>
-    <xacro:property name="lidar_samples" value="720"/>
-    <xacro:property name="lidar_min_range" value="0.12"/>
-    <xacro:property name="lidar_max_range" value="10.0"/>
+    <xacro:property name="lidar_samples" value="430"/>
+    <xacro:property name="lidar_min_range" value="0.10"/>
+    <xacro:property name="lidar_max_range" value="8.0"/>
 
     <xacro:macro name="ydlidar" params="name parent joint_origin_xyz">
       <link name="${name}_ydlidar_box_link">
