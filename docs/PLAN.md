@@ -17,8 +17,8 @@ One iteration per session. Start a session with:
 - The simulation runs on ROS 2 Jazzy and Gazebo Harmonic, and matches the
   measured dimensions and weight of the robot.
 - No code drives the physical robot yet.
-- The Jetson Nano (B01, judging by its two camera cables) has no SD card in it.
-  A card has been found that looks like its old one (see Notes).
+- The Jetson Nano (B01, judging by its two camera cables) is out of its SD card,
+  which has been found and checked (see Notes).
 - The motors are two-wire gear motors, so there are no wheel encoders.
 
 | # | Iteration | Needs the robot | Status |
@@ -45,13 +45,12 @@ Done when `docker/run.sh test` passes on `main`.
 
 ## 1. Boot the Jetson
 
-Owner: look for the old SD card. It holds the setup that last worked.
+The card is found: JetPack 4.6.1 with SSH, Docker and the Wi-Fi driver.
 
-- [ ] If found, image it to a compressed file before booting it. Check the free
-      space first, and confirm the device name with `lsblk`
-- [ ] If not found, flash JetPack 4.6 for the Jetson Nano Developer Kit (64 GB card)
-- [ ] Record `/proc/device-tree/model`, `/etc/nv_tegra_release` and `lsusb`
-- [ ] Get Wi-Fi working (RTL8811AU needs a separately installed driver) and SSH
+- [ ] Optional: image the card to a compressed file (about 13 GB is in use)
+- [ ] Boot it, and check Wi-Fi connects and SSH works
+- [ ] Record `/proc/device-tree/model` and `lsusb`
+- [ ] Add the login user to the `docker` group
 - [ ] List the I2C devices with `i2cdetect` and record the bus and addresses
 
 Expected default addresses: motor driver 0x5D, proximity 0x60, IMU 0x68,
@@ -141,6 +140,8 @@ close. With lenses this near each other, expect useful depth only at short range
 
 Add dated findings here.
 
-- 2026-12-14: found a card whose `/etc/nv_tegra_release` reads R32, revision 7.1,
-  board `t210ref`, aarch64. That is JetPack 4.6.1 for the Nano family. Not yet
-  imaged, booted or checked for the Wi-Fi driver.
+- 2026-12-14: checked the recovered card. JetPack 4.6.1 (R32.7.1), Ubuntu 18.04.6,
+  kernel 4.9.253-tegra, Docker 20.10.7, `nvidia-docker2`. SSH is enabled with a
+  key already authorised, a Wi-Fi network is saved, and `rtl8821au` is included.
+  No ROS or robot libraries are installed system-wide. 116 GB, 13 GB used.
+  Not yet booted.
