@@ -138,11 +138,13 @@ def main():
     check(1.35 < turned < 1.65, f'turns left in place ({turned:.2f} rad for 1.5 s at 1 rad/s)')
     odom_turned = math.remainder(odom_yaw() - odom_before, 2 * math.pi)
     check(abs(odom_turned - turned) < 0.1, f'odometry heading agrees ({odom_turned:.2f} rad)')
+    drift = math.hypot(after[0] - before[0], after[1] - before[1])
+    check(drift < 0.01, f'turns about the odometry origin (moved {drift:.3f} m)')
 
     # Put the robot so the proximity sensor reads about 6 cm to the east wall (inner face at x = 1.95)
     subprocess.run(['gz', 'service', '-s', '/world/room/set_pose', '--reqtype', 'gz.msgs.Pose',
                     '--reptype', 'gz.msgs.Boolean', '--timeout', '5000', '--req',
-                    'name: "jetbot", position: {x: 1.838, y: 0, z: 0.005}'], check=True, capture_output=True)
+                    'name: "jetbot", position: {x: 1.885, y: 0, z: 0.005}'], check=True, capture_output=True)
     last.pop('/reflectance_range_finder', None)
     node.create_subscription(LaserScan, '/reflectance_range_finder',
                              lambda m: last.__setitem__('/reflectance_range_finder', m), qos_profile_sensor_data)
