@@ -15,8 +15,8 @@
     <!-- height of the wheel axles relative to base_link -->
     <xacro:property name="axle_z" value="-0.008125"/>
     <xacro:property name="caster_radius" value="0.0075"/>
-    <!-- distance between the two camera lenses. Measure this on the robot. -->
-    <xacro:arg name="stereo_baseline" default="0.06"/>
+    <!-- distance between the two camera lens centres, measured on the robot -->
+    <xacro:arg name="stereo_baseline" default="0.0333"/>
     <xacro:property name="stereo_baseline" value="$(arg stereo_baseline)"/>
 
     <!--

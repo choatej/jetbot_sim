@@ -38,11 +38,12 @@ The NVIDIA runtime is used when the proprietary driver is loaded. Otherwise
 
 Parts are listed in [docs/BOM.md](docs/BOM.md).
 
+The camera lenses are 33.3 mm apart, centre to centre (`stereo_baseline:=`).
+
 ## Values to measure on the real robot
 
 | Value | Model uses | Where |
 |---|---|---|
-| Distance between camera lenses | 0.06 m (guess) | `stereo_baseline:=` launch argument |
 | Camera and proximity sensor downward tilt | 32.7 degrees (unverified) | `camera_down_angle:=` launch argument |
 | Camera field of view | 136 degrees horizontal, no distortion | `xacro/camera.xacro` |
 | Wheel track (centre to centre) | 0.125 m | `xacro/my-jetbot.xacro`, `config/controllers.yaml` |
