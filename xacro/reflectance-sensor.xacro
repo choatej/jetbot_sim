@@ -1,60 +1,60 @@
 <?xml version="1.0"?>
+<!-- Single-ray range sensor. It looks the same way as the cameras. -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="reflectance-sensor">
     <xacro:macro name="reflectance-sensor" params="name parent joint_origin_xyz">
         <link name="${name}_reflectance_sensor_link">
             <visual>
-                <origin xyz="0 0 0" rpy="0 0 0"/>
                 <geometry>
                     <box size="0.025 0.025 0.003"/>
                 </geometry>
+                <material name="red"><color rgba="0.8 0.1 0.1 1"/></material>
             </visual>
             <collision>
-                <origin xyz="0 0 0" rpy="0 0 0"/>
                 <geometry>
                     <box size="0.025 0.025 0.003"/>
                 </geometry>
             </collision>
-            <inertial>
-                <mass value="0.002"/>
-                <origin xyz="0 0 0" rpy="0 0 0"/>
-                <inertia ixx="0.00001" ixy="0.0" ixz="0.0" iyy="0.00001" iyz="0.0" izz="0.00001"/>
-            </inertial>
+            <xacro:box_inertial mass="0.002" x="0.025" y="0.025" z="0.003"/>
         </link>
         <joint name="${name}_reflectance_sensor_joint" type="fixed">
             <parent link="${parent}"/>
             <child link="${name}_reflectance_sensor_link"/>
             <origin rpy="0 0 0" xyz="${joint_origin_xyz}"/>
         </joint>
-        <gazebo>
-            <material>Gazebo/Red</material>
-            <sensor type="ray" name="reflectance_range_finder">
+
+        <link name="${name}_range_frame">
+            <xacro:sphere_inertial mass="0.001" radius="0.005"/>
+        </link>
+        <joint name="${name}_range_joint" type="fixed">
+            <parent link="${name}_reflectance_sensor_link"/>
+            <child link="${name}_range_frame"/>
+            <origin rpy="0 ${pi/2} 0" xyz="0 0 -0.002"/>
+        </joint>
+
+        <gazebo reference="${name}_range_frame">
+            <sensor type="gpu_lidar" name="${name}_reflectance_range_finder">
+                <topic>reflectance_range_finder</topic>
+                <gz_frame_id>${name}_range_frame</gz_frame_id>
                 <always_on>true</always_on>
-                <visualize>true</visualize>
                 <update_rate>30</update_rate>
-                <pose>0 0 0.05 0 0 0</pose>
-                <ray>
+                <lidar>
                     <scan>
                         <horizontal>
                             <samples>1</samples>
-                            <resolution>1</resolution>
                             <min_angle>0</min_angle>
                             <max_angle>0</max_angle>
                         </horizontal>
                     </scan>
                     <range>
-                        <min>0.1</min>
+                        <min>0.02</min>
                         <max>10.0</max>
                         <resolution>0.01</resolution>
                     </range>
-                </ray>
-                <plugin name="gazebo_ros_range" filename="libgazebo_ros_range.so">
-                    <topic_name>/reflectance_range_finder</topic_name>
-                    <frame_name>sensor_link</frame_name>
-                    <radiation>infrared</radiation>
-                    <fov>0.01</fov>
-                    <gaussianNoise>0.01</gaussianNoise>
-                </plugin>
+                </lidar>
             </sensor>
+        </gazebo>
+        <gazebo reference="${name}_range_joint">
+            <preserveFixedJoint>true</preserveFixedJoint>
         </gazebo>
     </xacro:macro>
 </robot>

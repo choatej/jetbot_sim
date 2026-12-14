@@ -1,122 +1,116 @@
+<?xml version="1.0"?>
+<!--
+  Leopard Imaging IMX219 (H136), as used on the SparkFun JetBot.
+  The 136 degree figure is SparkFun's published field of view, used here as the
+  horizontal FOV of an ideal pinhole camera. Lens distortion is not modelled.
+-->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="camera">
-    <xacro:macro name="camera" params="name parent joint_origin_xyz joint_origin_rpy">
+    <xacro:property name="camera_hfov" value="${radians(136)}"/>
+    <xacro:property name="camera_width" value="640"/>
+    <xacro:property name="camera_height" value="480"/>
+    <xacro:property name="camera_rate" value="30"/>
+
+    <!-- focal length in pixels of the ideal pinhole -->
+    <xacro:property name="camera_fx" value="${camera_width / 2 / tan(camera_hfov / 2)}"/>
+
+    <!--
+      name is "left" or "right". tx is the P[3] term of camera_info, -fx * baseline
+      for the right camera of a stereo pair and 0 for the left.
+    -->
+    <xacro:macro name="camera" params="name parent joint_origin_xyz tx:=0">
         <link name="${name}_camera_board_link">
             <visual>
-                <origin xyz="0 0 0" rpy="0 0 0"/>
                 <geometry>
                     <box size="0.025 0.025 0.001"/>
                 </geometry>
-                <material name="black">
-                    <color rgba="0 0 0 1"/>
-                </material>
+                <material name="black"><color rgba="0.05 0.05 0.05 1"/></material>
             </visual>
             <collision>
-                <origin xyz="0 0 0" rpy="0 0 0"/>
                 <geometry>
                     <box size="0.025 0.025 0.001"/>
                 </geometry>
             </collision>
-            <inertial>
-                <mass value="0.001"/>
-                <origin xyz="0 0 0" rpy="0 0 0"/>
-                <inertia ixx="0.00001" ixy="0.0" ixz="0.0" iyy="0.00001" iyz="0.0" izz="0.00001"/>
-            </inertial>
+            <xacro:box_inertial mass="0.007" x="0.025" y="0.025" z="0.001"/>
         </link>
 
         <joint name="${name}_camera_board_joint" type="fixed">
             <parent link="${parent}"/>
             <child link="${name}_camera_board_link"/>
-            <origin rpy="${joint_origin_rpy}" xyz="${joint_origin_xyz}"/>
+            <origin rpy="0 0 0" xyz="${joint_origin_xyz}"/>
         </joint>
 
-        <gazebo reference="${name}_camera_board_link">
-            <material>Gazebo/Gold</material>
-        </gazebo>
-
-
-        <link name="${name}_camera_bottom_link">
-            <inertial>
-                <mass value="0.003"/>
-                <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
-            </inertial>
+        <!-- Camera body frame: x out of the lens. The lens faces -z of the plate. -->
+        <link name="${name}_camera_link">
             <visual>
+                <origin rpy="0 ${pi/2} 0" xyz="-0.0075 0 0"/>
                 <geometry>
                     <cylinder length="0.01" radius="0.0045"/>
                 </geometry>
+                <material name="black"><color rgba="0.05 0.05 0.05 1"/></material>
             </visual>
-            <collision>
-                <geometry>
-                    <cylinder length="0.01" radius="0.0045"/>
-                </geometry>
-            </collision>
+            <xacro:sphere_inertial mass="0.006" radius="0.005"/>
         </link>
 
-        <joint name="${name}_camera_bottom_joint" type="fixed">
-            <origin rpy="0 0 0" xyz="0 0 -0.005"/>
+        <joint name="${name}_camera_joint" type="fixed">
+            <origin rpy="0 ${pi/2} 0" xyz="0 0 -0.015"/>
             <parent link="${name}_camera_board_link"/>
-            <child link="${name}_camera_bottom_link"/>
+            <child link="${name}_camera_link"/>
         </joint>
 
-        <gazebo reference="${name}_camera_bottom_link">
-            <material>Gazebo/Black</material>
-        </gazebo>
-
-        <link name="${name}_camera_top_link">
-            <inertial>
-                <mass value="0.003"/>
-                <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
-            </inertial>
-            <visual>
-                <geometry>
-                    <cylinder length="0.0045" radius="0.006"/>
-                </geometry>
-            </visual>
-            <collision>
-                <geometry>
-                    <cylinder length="0.0045" radius="0.006"/>
-                </geometry>
-            </collision>
-        </link>
-
-        <joint name="${name}_camera_top_joint" type="fixed">
-            <origin rpy="0 0 0" xyz="0 0 -0.0075"/>
-            <parent link="${name}_camera_bottom_link"/>
-            <child link="${name}_camera_top_link"/>
+        <!-- ROS optical frame: z forward, x right, y down -->
+        <link name="${name}_camera_optical_frame"/>
+        <joint name="${name}_camera_optical_joint" type="fixed">
+            <origin rpy="${-pi/2} 0 ${-pi/2}" xyz="0 0 0"/>
+            <parent link="${name}_camera_link"/>
+            <child link="${name}_camera_optical_frame"/>
         </joint>
 
-        <gazebo reference="${name}_camera_top_link">
-            <material>Gazebo/Black</material>
+        <gazebo reference="${name}_camera_link">
+            <sensor type="camera" name="${name}_camera">
+                <always_on>true</always_on>
+                <update_rate>${camera_rate}</update_rate>
+                <topic>stereo/${name}/image_raw</topic>
+                <gz_frame_id>${name}_camera_optical_frame</gz_frame_id>
+                <camera>
+                    <camera_info_topic>stereo/${name}/camera_info</camera_info_topic>
+                    <optical_frame_id>${name}_camera_optical_frame</optical_frame_id>
+                    <horizontal_fov>${camera_hfov}</horizontal_fov>
+                    <image>
+                        <width>${camera_width}</width>
+                        <height>${camera_height}</height>
+                        <format>R8G8B8</format>
+                    </image>
+                    <lens>
+                        <intrinsics>
+                            <fx>${camera_fx}</fx>
+                            <fy>${camera_fx}</fy>
+                            <cx>${camera_width / 2}</cx>
+                            <cy>${camera_height / 2}</cy>
+                            <s>0</s>
+                        </intrinsics>
+                        <projection>
+                            <p_fx>${camera_fx}</p_fx>
+                            <p_fy>${camera_fx}</p_fy>
+                            <p_cx>${camera_width / 2}</p_cx>
+                            <p_cy>${camera_height / 2}</p_cy>
+                            <tx>${tx}</tx>
+                            <ty>0</ty>
+                        </projection>
+                    </lens>
+                    <clip>
+                        <near>0.02</near>
+                        <far>100.0</far>
+                    </clip>
+                    <noise>
+                        <type>gaussian</type>
+                        <mean>0.0</mean>
+                        <stddev>0.007</stddev>
+                    </noise>
+                </camera>
+            </sensor>
         </gazebo>
-
-        <gazebo>
-            <plugin name="camera_controller" filename="libgazebo_ros_camera.so">
-                <alwaysOn>true</alwaysOn>
-                <updateRate>30.0</updateRate>
-                <cameraName>camera</cameraName>
-                <imageTopicName>/camera/image_raw</imageTopicName>
-                <cameraInfoTopicName>/camera/camera_info</cameraInfoTopicName>
-                <frameName>camera_link</frameName>
-                <hackBaseline>0.07</hackBaseline>
-                <distortionK1>0.0</distortionK1>
-                <distortionK2>0.0</distortionK2>
-                <distortionK3>0.0</distortionK3>
-                <distortionT1>0.0</distortionT1>
-                <distortionT2>0.0</distortionT2>
-                <CxPrime>319.5</CxPrime>
-                <CyPrime>239.5</CyPrime>
-                <focal_length>554.256</focal_length>
-                <Cx>319.5</Cx>
-                <Cy>239.5</Cy>
-                <imageWidth>640</imageWidth>
-                <imageHeight>480</imageHeight>
-                <nearClip>0.1</nearClip>
-                <farClip>100.0</farClip>
-                <noise>
-                    <type>gaussian</type>
-                    <mean>0.0</mean>
-                    <stddev>0.007</stddev>
-                </noise>
-            </plugin>
+        <gazebo reference="${name}_camera_joint">
+            <preserveFixedJoint>true</preserveFixedJoint>
         </gazebo>
     </xacro:macro>
 </robot>
