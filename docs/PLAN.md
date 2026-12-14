@@ -18,6 +18,7 @@ One iteration per session. Start a session with:
   measured dimensions and weight of the robot.
 - No code drives the physical robot yet.
 - The Jetson Nano (B01, judging by its two camera cables) has no SD card in it.
+  A card has been found that looks like its old one (see Notes).
 - The motors are two-wire gear motors, so there are no wheel encoders.
 
 | # | Iteration | Needs the robot | Status |
@@ -139,3 +140,7 @@ close. With lenses this near each other, expect useful depth only at short range
 ## Notes
 
 Add dated findings here.
+
+- 2026-12-14: found a card whose `/etc/nv_tegra_release` reads R32, revision 7.1,
+  board `t210ref`, aarch64. That is JetPack 4.6.1 for the Nano family. Not yet
+  imaged, booted or checked for the Wi-Fi driver.
