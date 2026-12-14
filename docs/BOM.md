@@ -10,8 +10,8 @@
 | 1 | IMU, HiLetgo MPU9250 | http://www.hiletgo.com/ProductDetail/1953399.html |
 | 1 | Qwiic pHAT v2.0 | https://www.sparkfun.com/sparkfun-qwiic-phat-v2-0-for-raspberry-pi.html |
 | 1 | Environmental sensor, BME680 (Qwiic) | https://www.sparkfun.com/sparkfun-environmental-sensor-breakout-bme680-qwiic.html |
-| 2 | 18500 batteries | |
-| 1 | 18500 carrier and charging board | |
+| 2 | 18650 batteries | |
+| 1 | 18650 carrier and charging board | |
 | 1 | TP-Link USB Wi-Fi adapter | |
 | 1 | Jetson Nano | |
 | 1 | YDLIDAR X2 | |
