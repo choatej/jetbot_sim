@@ -17,3 +17,20 @@
 | 1 | YDLIDAR X2 | |
 
 Still to identify: the Jetson Nano revision and the Wi-Fi adapter model.
+
+## Battery shield ratings
+
+From the product page:
+
+| | |
+|---|---|
+| 5 V output | 2 A |
+| 3 V output | 1 A |
+| Input | micro USB, 5 to 8 V |
+| Charging current | 0.5 A |
+| Protection | over-charge and over-discharge |
+| Size | 9.8 x 2.9 cm |
+
+The listed size is too narrow for two 18650 cells side by side, and the robot's
+board holds two. These ratings may be for the one-cell model, so check them
+against the markings on the board.
