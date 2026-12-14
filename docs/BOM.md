@@ -12,11 +12,14 @@
 | 1 | Environmental sensor, BME680 (Qwiic) | https://www.sparkfun.com/sparkfun-environmental-sensor-breakout-bme680-qwiic.html |
 | 2 | 18650 batteries | |
 | 1 | 18650 carrier and charging board, diymore Battery Shield V8 | https://www.diymore.cc/collections/hot-sale/products/18650-battery-shield-v8-mobile-power-bank-3v-5v-for-arduino-esp32-esp8266-wifi |
-| 1 | TP-Link USB Wi-Fi adapter | |
+| 1 | TP-Link Archer T2U Nano USB Wi-Fi adapter (AC600, Realtek RTL8811AU) | |
 | 1 | Jetson Nano | |
 | 1 | YDLIDAR X2 | |
 
-Still to identify: the Jetson Nano revision and the Wi-Fi adapter model.
+Still to identify: the Jetson Nano revision.
+
+The RTL8811AU has no driver in the Jetson Nano's stock kernel as far as we know, so
+keep note of the installed one before reflashing the SD card.
 
 ## Battery shield ratings
 
