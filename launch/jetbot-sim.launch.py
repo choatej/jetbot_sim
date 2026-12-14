@@ -77,7 +77,7 @@ def generate_launch_description():
         DeclareLaunchArgument('headless', default_value='false', description='Run Gazebo without its window'),
         DeclareLaunchArgument('rviz', default_value='true'),
         DeclareLaunchArgument('world', default_value=PathJoinSubstitution([share, 'worlds', 'room.sdf'])),
-        DeclareLaunchArgument('stereo_baseline', default_value='0.06', description='Metres between camera lenses'),
+        DeclareLaunchArgument('stereo_baseline', default_value='0.0333', description='Metres between camera lenses'),
         DeclareLaunchArgument('camera_down_angle', default_value='32.7',
                               description='Degrees the camera mount points below horizontal'),
         OpaqueFunction(function=gazebo),

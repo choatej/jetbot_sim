@@ -103,7 +103,7 @@ def main():
         check(image.header.frame_id == f'{side}_camera_optical_frame', f'{side} image frame is {image.header.frame_id}')
     left, right = last['/stereo/left/camera_info'], last['/stereo/right/camera_info']
     baseline = -right.p[3] / right.p[0]
-    check(abs(left.p[3]) < 1e-6 and abs(baseline - 0.06) < 0.002, f'camera_info gives a {baseline:.3f} m stereo baseline')
+    check(abs(left.p[3]) < 1e-6 and abs(baseline - 0.0333) < 0.001, f'camera_info gives a {baseline:.4f} m stereo baseline')
 
     for frame in ('base_link', 'laser_frame', 'left_camera_optical_frame', 'right_camera_optical_frame',
                   'left_wheel_link', 'default_imu_link'):
