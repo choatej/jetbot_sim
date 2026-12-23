@@ -26,7 +26,7 @@ One iteration per session. Start a session with:
 | 0 | Merge the port | no | to do |
 | 1 | Boot the Jetson | yes | to do |
 | 2 | ROS 2 on the Jetson | yes | to do |
-| 3 | Drive the motors | yes | to do |
+| 3 | Drive the motors | yes | in progress |
 | 4 | Lidar | yes | to do |
 | 5 | IMU and odometry | yes | to do |
 | 6 | SLAM and navigation in simulation | no | to do |
@@ -72,12 +72,12 @@ Done when a topic published on the robot can be read on the workstation.
 
 ## 3. Drive the motors
 
-- [ ] Write a `ros2_control` hardware interface for the SparkFun motor driver (I2C)
-- [ ] Select it in place of the Gazebo plugin with a xacro argument, so the
+- [x] Write a `ros2_control` hardware interface for the SparkFun motor driver (I2C)
+- [x] Select it in place of the Gazebo plugin with a xacro argument, so the
       simulation still works
-- [ ] Without encoders, report the commanded speed as the state, or set
+- [x] Without encoders, report the commanded speed as the state, or set
       `open_loop` on `diff_drive_controller`
-- [ ] Stop the motors when commands stop arriving or the node exits
+- [x] Stop the motors when commands stop arriving or the node exits
 - [ ] First run with the wheels off the ground
 - [ ] Measure the lowest speed that moves the robot, the top speed, and any
       left/right mismatch. Put them in the controller config
@@ -86,7 +86,8 @@ Done when keyboard teleop drives the real robot and it stops on release.
 
 ## 4. Lidar
 
-- [ ] Build the YDLIDAR SDK and `ydlidar_ros2_driver` in the robot image
+- [ ] Fit the RPLIDAR C1 and add `sllidar_ros2` to the robot image (the YDLIDAR X2 spins
+  but sends no data, and is being replaced; update the model too)
 - [ ] Publish `/scan` in the `laser_frame` frame, as in simulation
 - [ ] Check which way the scan's zero points, and fix the frame if needed
 - [ ] Add a udev rule so the serial device name stays put
@@ -95,7 +96,7 @@ Done when the room's outline in RViz matches the real room and turns correctly.
 
 ## 5. IMU and odometry
 
-- [ ] Publish `/imu/data` from the MPU9250
+- [ ] Publish `/imu/data` from the IMU (it identifies as an MPU9255)
 - [ ] Fuse it with wheel odometry using `robot_localization`, in simulation too
 - [ ] Turn one full circle and compare the reported heading
 
@@ -145,3 +146,10 @@ Add dated findings here.
   key already authorised, a Wi-Fi network is saved, and `rtl8821au` is included.
   No ROS or robot libraries are installed system-wide. 116 GB, 13 GB used.
   Not yet booted.
+- 2026-12-23: Jetson reinstalled (hostname `bombur`, JetPack R32.7.1, Docker 24.0.2).
+  Wi-Fi is the TP-Link adapter; the Edimax one dropped incoming traffic. Jazzy containers
+  talk to the workstation with host networking. I2C bus 1: display 0x3D, motor driver
+  0x5D, proximity 0x60, IMU 0x68 (ID 0x73), BME680 0x77.
+- 2026-12-23: motor driver plugin loads on the robot and both controllers activate. Driver
+  failsafe confirmed from its registers. Channel-to-wheel mapping and directions not yet
+  recorded; no drive command has been sent through ROS yet.

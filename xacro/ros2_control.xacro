@@ -4,10 +4,37 @@
       For the real robot, swap the hardware plugin for one that drives the
       motor controller. The joint interfaces and controller config stay.
     -->
+    <!--
+      hardware:=sim drives Gazebo, hardware:=real the motor controller.
+      Channel, direction and speed settings are for the real motors.
+    -->
+    <xacro:arg name="hardware" default="sim"/>
+    <xacro:arg name="i2c_device" default="/dev/i2c-1"/>
+    <xacro:arg name="left_motor" default="A"/>
+    <xacro:arg name="invert_left" default="false"/>
+    <xacro:arg name="invert_right" default="false"/>
+    <!-- wheel speed at full duty, rad/s: a guess until measured -->
+    <xacro:arg name="max_wheel_speed" default="12.3"/>
+    <xacro:arg name="min_duty" default="0"/>
+
     <xacro:macro name="jetbot_ros2_control">
         <ros2_control name="jetbot" type="system">
             <hardware>
-                <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+                <xacro:if value="${'$(arg hardware)' == 'sim'}">
+                    <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+                </xacro:if>
+                <xacro:unless value="${'$(arg hardware)' == 'sim'}">
+                    <plugin>jetbot_sim/ScmdSystem</plugin>
+                    <param name="i2c_device">$(arg i2c_device)</param>
+                    <param name="i2c_address">0x5D</param>
+                    <param name="left_motor">$(arg left_motor)</param>
+                    <param name="invert_left">$(arg invert_left)</param>
+                    <param name="invert_right">$(arg invert_right)</param>
+                    <param name="max_wheel_speed">$(arg max_wheel_speed)</param>
+                    <param name="min_duty">$(arg min_duty)</param>
+                    <!-- the driver stops the motors after 0.5 s without I2C traffic -->
+                    <param name="failsafe_time">50</param>
+                </xacro:unless>
             </hardware>
             <xacro:wheel_control joint="left_wheel_joint"/>
             <xacro:wheel_control joint="right_wheel_joint"/>

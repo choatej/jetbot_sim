@@ -25,6 +25,22 @@ docker/run.sh exec ros2 run teleop_twist_keyboard teleop_twist_keyboard \
 The NVIDIA runtime is used when the proprietary driver is loaded. Otherwise
 `/dev/dri` is passed through and Mesa renders.
 
+## On the robot
+
+The motors work on the real robot's Jetson. Get the source there, then:
+
+```sh
+docker/robot.sh build
+docker/robot.sh run                  # motor controllers; Ctrl-C stops them
+docker/robot.sh exec ros2 run teleop_twist_keyboard teleop_twist_keyboard \
+    --ros-args -p stamped:=true      # in a second terminal
+```
+
+Wheel channel, direction, top speed and minimum duty are launch arguments, for example
+`docker/robot.sh run left_motor:=B invert_right:=true`. The motors stop 0.5 s after
+commands stop arriving, and the motor driver stops them by itself if the Jetson stops
+talking to it. There are no encoders, so `/odom` is only what was commanded.
+
 ## Topics
 
 | Topic | Type |

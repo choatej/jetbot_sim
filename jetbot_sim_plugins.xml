@@ -1,0 +1,6 @@
+<library path="scmd_system">
+  <class name="jetbot_sim/ScmdSystem" type="jetbot_sim::ScmdSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>Two motors on a SparkFun Qwiic motor driver.</description>
+  </class>
+</library>
