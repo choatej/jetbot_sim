@@ -159,4 +159,5 @@ Add dated findings here.
   through ROS is still untested. The robot is now `bombur.agile-coder.org` (192.168.0.126).
 - 2026-12-29: drive test through ROS with unmounted motors: 0.28 m/s on `/cmd_vel` commanded
   8.62 rad/s on both wheels, stopped 0.73 s after the last command (timeout plus ramp), and
-  the driver was disabled after shutdown. Software readings only; no encoders.
+  the driver was disabled after shutdown. No encoders; the owner watched both motors run
+  smoothly and stop.
