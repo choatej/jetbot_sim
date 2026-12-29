@@ -157,3 +157,6 @@ Add dated findings here.
   (one new motor had a bad connector pin). They are not mounted yet, so left/right and
   direction still need calibrating (`left_motor`, `invert_left`, `invert_right`). Driving
   through ROS is still untested. The robot is now `bombur.agile-coder.org` (192.168.0.126).
+- 2026-12-29: drive test through ROS with unmounted motors: 0.28 m/s on `/cmd_vel` commanded
+  8.62 rad/s on both wheels, stopped 0.73 s after the last command (timeout plus ramp), and
+  the driver was disabled after shutdown. Software readings only; no encoders.
