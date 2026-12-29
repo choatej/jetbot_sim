@@ -153,3 +153,7 @@ Add dated findings here.
 - 2026-12-23: motor driver plugin loads on the robot and both controllers activate. Driver
   failsafe confirmed from its registers. Channel-to-wheel mapping and directions not yet
   recorded; no drive command has been sent through ROS yet.
+- 2026-12-29: motors replaced; both spin on channels A and B when driven directly over I2C
+  (one new motor had a bad connector pin). They are not mounted yet, so left/right and
+  direction still need calibrating (`left_motor`, `invert_left`, `invert_right`). Driving
+  through ROS is still untested. The robot is now `bombur.agile-coder.org` (192.168.0.126).
