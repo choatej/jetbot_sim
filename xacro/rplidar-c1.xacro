@@ -14,11 +14,13 @@
     <!-- joint_origin_xyz is where the middle of the bottom face sits -->
     <xacro:macro name="rplidar_c1" params="name parent joint_origin_xyz">
       <link name="${name}_rplidar_link">
+        <!-- Mesh from Husarion (see meshes/README.md). Its origin is the middle
+             of the bottom face and it needs a quarter turn to stand up. -->
         <visual>
+          <origin rpy="${pi/2} 0 0" xyz="0 0 ${-lidar_height / 2}"/>
           <geometry>
-            <box size="0.0556 0.0556 ${lidar_height}"/>
+            <mesh filename="package://jetbot_sim/meshes/rplidar/c1.glb"/>
           </geometry>
-          <material name="black"><color rgba="0.05 0.05 0.05 1"/></material>
         </visual>
         <collision>
           <geometry>

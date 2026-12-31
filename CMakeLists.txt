@@ -23,7 +23,7 @@ pluginlib_export_plugin_description_file(hardware_interface jetbot_sim_plugins.x
 
 install(TARGETS scmd_system LIBRARY DESTINATION lib)
 install(
-  DIRECTORY config launch rviz worlds xacro
+  DIRECTORY config launch meshes rviz worlds xacro
   DESTINATION share/${PROJECT_NAME}
 )
 

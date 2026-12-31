@@ -3,7 +3,8 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction, RegisterEventHandler
+from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument, IncludeLaunchDescription,
+                            OpaqueFunction, RegisterEventHandler)
 from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
@@ -80,6 +81,9 @@ def generate_launch_description():
         DeclareLaunchArgument('stereo_baseline', default_value='0.0333', description='Metres between camera lenses'),
         DeclareLaunchArgument('camera_down_angle', default_value='32.7',
                               description='Degrees the camera mount points below horizontal'),
+        # Gazebo turns package://jetbot_sim/... into model://jetbot_sim/...
+        AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH',
+                                  os.path.dirname(get_package_share_directory('jetbot_sim'))),
         OpaqueFunction(function=gazebo),
         robot_state_publisher,
         spawn_robot,
