@@ -86,8 +86,11 @@ Done when keyboard teleop drives the real robot and it stops on release.
 
 ## 4. Lidar
 
-- [ ] Fit the RPLIDAR C1 and add `sllidar_ros2` to the robot image (the YDLIDAR X2 spins
-  but sends no data, and is being replaced; update the model too)
+- [x] Model the RPLIDAR C1 in place of the YDLIDAR X2
+- [ ] Fit the RPLIDAR C1 and add `sllidar_ros2` to the robot image
+      (`docker/lidar.Dockerfile` has a working build for the workstation)
+- [ ] Measure where it ended up and update the model. Check it clears the IMU: in the
+      model their corners overlap
 - [ ] Publish `/scan` in the `laser_frame` frame, as in simulation
 - [ ] Check which way the scan's zero points, and fix the frame if needed
 - [ ] Add a udev rule so the serial device name stays put
@@ -161,3 +164,12 @@ Add dated findings here.
   8.62 rad/s on both wheels, stopped 0.73 s after the last command (timeout plus ramp), and
   the driver was disabled after shutdown. No encoders; the owner watched both motors run
   smoothly and stop.
+- 2026-12-30: RPLIDAR C1 tested on the workstation over USB: 460800 baud, model ID 0x41,
+  firmware 1.02, `/scan` at 10 Hz with `sllidar_c1_launch.py`. Stable port:
+  `/dev/serial/by-id/usb-Silicon_Labs_CP2102N_USB_to_UART_Bridge_Controller_160499d9b231f11187bd8f5f30d20014-if00-port0`
+- 2026-12-31: with positive voltage the right wheel runs in reverse and the left wheel
+  forward. The plan is to fix this in the wiring at the motor driver (not done yet), so
+  check before also setting `invert_left` or `invert_right`.
+- 2026-12-31: considering a rigid printed bar to put the cameras 8 cm apart (optional
+  10 cm holes), keeping the downward tilt and the proximity sensor. After fitting it,
+  set `stereo_baseline` and recalibrate.

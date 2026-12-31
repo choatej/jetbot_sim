@@ -1,0 +1,80 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="rplidar_c1">
+    <!--
+      Slamtec RPLIDAR C1: https://www.slamtec.com/en/C1/Spec
+      5 kHz sample rate at 10 Hz. 12 m is the 70% reflectivity figure (6 m at 10%).
+      The noise puts 3 sigma at the rated +/-30 mm accuracy.
+    -->
+    <xacro:property name="lidar_rate" value="10"/>
+    <xacro:property name="lidar_samples" value="500"/>
+    <xacro:property name="lidar_min_range" value="0.05"/>
+    <xacro:property name="lidar_max_range" value="12.0"/>
+    <xacro:property name="lidar_height" value="0.0413"/>
+
+    <!-- joint_origin_xyz is where the middle of the bottom face sits -->
+    <xacro:macro name="rplidar_c1" params="name parent joint_origin_xyz">
+      <link name="${name}_rplidar_link">
+        <visual>
+          <geometry>
+            <box size="0.0556 0.0556 ${lidar_height}"/>
+          </geometry>
+          <material name="black"><color rgba="0.05 0.05 0.05 1"/></material>
+        </visual>
+        <collision>
+          <geometry>
+            <box size="0.0556 0.0556 ${lidar_height}"/>
+          </geometry>
+        </collision>
+        <xacro:box_inertial mass="0.109" x="0.0556" y="0.0556" z="${lidar_height}"/>
+      </link>
+
+      <joint name="${name}_rplidar_joint" type="fixed">
+        <origin rpy="0 0 0" xyz="${joint_origin_xyz[0]} ${joint_origin_xyz[1]} ${joint_origin_xyz[2] + lidar_height / 2}" />
+        <parent link="${parent}" />
+        <child link="${name}_rplidar_link" />
+      </joint>
+
+      <!-- Scan frame. Set sllidar_ros2's frame_id to this; its default is "laser". -->
+      <link name="laser_frame">
+        <xacro:sphere_inertial mass="0.001" radius="0.005"/>
+      </link>
+      <joint name="laser_frame_joint" type="fixed">
+        <parent link="${name}_rplidar_link"/>
+        <child link="laser_frame"/>
+      </joint>
+
+      <gazebo reference="laser_frame">
+        <sensor type="gpu_lidar" name="rplidar">
+          <topic>scan</topic>
+          <gz_frame_id>laser_frame</gz_frame_id>
+          <always_on>true</always_on>
+          <update_rate>${lidar_rate}</update_rate>
+          <visualize>true</visualize>
+          <lidar>
+            <scan>
+              <horizontal>
+                <samples>${lidar_samples}</samples>
+                <min_angle>${-pi}</min_angle>
+                <max_angle>${pi - 2*pi/lidar_samples}</max_angle>
+              </horizontal>
+            </scan>
+            <range>
+              <min>${lidar_min_range}</min>
+              <max>${lidar_max_range}</max>
+              <resolution>0.001</resolution>
+            </range>
+            <noise>
+              <type>gaussian</type>
+              <mean>0.0</mean>
+              <stddev>0.01</stddev>
+            </noise>
+          </lidar>
+        </sensor>
+      </gazebo>
+
+      <!-- Keep laser_frame as a link so the sensor is not merged away -->
+      <gazebo reference="laser_frame_joint">
+        <preserveFixedJoint>true</preserveFixedJoint>
+      </gazebo>
+    </xacro:macro>
+</robot>

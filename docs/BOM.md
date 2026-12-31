@@ -14,7 +14,7 @@
 | 1 | 18650 carrier and charging board, diymore Battery Shield V8 | https://www.diymore.cc/collections/hot-sale/products/18650-battery-shield-v8-mobile-power-bank-3v-5v-for-arduino-esp32-esp8266-wifi |
 | 1 | TP-Link Archer T2U Nano USB Wi-Fi adapter (AC600, Realtek RTL8811AU) | |
 | 1 | Jetson Nano | |
-| 1 | YDLIDAR X2 | |
+| 1 | Slamtec RPLIDAR C1 | https://www.slamtec.com/en/C1/Spec |
 
 Still to identify: the Jetson Nano revision.
 

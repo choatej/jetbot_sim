@@ -5,7 +5,7 @@
     <xacro:include filename="$(find jetbot_sim)/xacro/standoff.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/wheel.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/base-plate.xacro"/>
-    <xacro:include filename="$(find jetbot_sim)/xacro/ydlidar.xacro"/>
+    <xacro:include filename="$(find jetbot_sim)/xacro/rplidar-c1.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/camera.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/imu.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/reflectance-sensor.xacro"/>
@@ -226,46 +226,14 @@
         <mu2>0.0</mu2>
     </gazebo>
 
-    <xacro:standoff
-        name = "standoff11"
-        radius = "0.0025"
-        length = "0.033"
-        mass = "0.006"
-        parent = "level3_link"
-        joint_origin_xyz = "-0.025 -0.0315 0.018"
-    />
-
-    <xacro:standoff
-        name = "standoff12"
-        radius = "0.0025"
-        length = "0.033"
-        mass = "0.006"
-        parent = "level3_link"
-        joint_origin_xyz = "-0.025 0.0315 0.018"
-    />
-
-    <xacro:standoff
-        name = "standoff13"
-        radius = "0.0025"
-        length = "0.033"
-        mass = "0.006"
-        parent = "level3_link"
-        joint_origin_xyz = "0.035 -0.0315 0.018"
-    />
-
-    <xacro:standoff
-        name = "standoff14"
-        radius = "0.0025"
-        length = "0.033"
-        mass = "0.006"
-        parent = "level3_link"
-        joint_origin_xyz = "0.035 0.0315 0.018"
-    />
-
-    <xacro:ydlidar
+    <!--
+      Planned mount: middle of the top plate, facing forward. Update once it is
+      fitted. The z offset is half the plate thickness.
+    -->
+    <xacro:rplidar_c1
         name = "default"
-        parent = "standoff14"
-        joint_origin_xyz = "-0.04 -0.032 0.0215"
+        parent = "level3_link"
+        joint_origin_xyz = "${[0, 0, 0.0015]}"
     />
 
     <link name="camera_plate_link">
@@ -338,8 +306,9 @@
     />
 
     <!--
-      Heavy parts, as plain boxes. Masses are estimates, chosen so the whole
-      robot weighs the measured 953 g.
+      Heavy parts, as plain boxes. Masses are estimates, chosen so the robot
+      weighed the measured 953 g with its old lidar. With the RPLIDAR C1 the model
+      comes to 967 g; weigh the robot again once it is fitted.
     -->
     <xacro:part name="battery" parent="base_link" mass="0.150" size="0.098 0.048 0.022"
                 xyz="-0.01 0 0.0125" rgba="0.6 0.2 0.5 1"/>
