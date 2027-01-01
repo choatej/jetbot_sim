@@ -1,0 +1,87 @@
+<?xml version="1.0"?>
+<!--
+  Jetson Nano B01 developer kit on 20 mm brass standoffs, with the Qwiic pHAT on
+  its 40 pin header. The header is at the back of the robot, the ports at the front.
+  The shapes are plain blocks inside the kit's 100 x 80 x 29 mm envelope. The
+  positions on the board, including the hole pattern, are approximate.
+
+  jetson_link is in the middle of the underside of the Jetson's circuit board.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="jetson">
+    <xacro:property name="jetson_standoff" value="0.020"/>
+    <!-- header: distance behind the middle of the board -->
+    <xacro:property name="header_x" value="-0.046"/>
+    <!-- the pHAT overlaps the board, reaching forward from the header -->
+    <xacro:property name="phat_x" value="${header_x + 0.00995}"/>
+    <!-- board top + pin spacer + socket and half the pHAT's thickness -->
+    <xacro:property name="phat_z" value="${0.0016 + 0.0025 + 0.00935}"/>
+
+    <xacro:macro name="jetson_block" params="size xyz rgba name">
+        <visual>
+            <origin xyz="${xyz}"/>
+            <geometry><box size="${size}"/></geometry>
+            <material name="jetson_${name}"><color rgba="${rgba}"/></material>
+        </visual>
+    </xacro:macro>
+
+    <!-- joint_origin_xyz is on the top face of the plate the standoffs sit on -->
+    <xacro:macro name="jetson" params="parent joint_origin_xyz">
+        <link name="jetson_link">
+            <xacro:jetson_block name="board" size="0.100 0.080 0.0016" xyz="0 0 0.0008" rgba="0.05 0.25 0.12 1"/>
+            <xacro:jetson_block name="heatsink" size="0.040 0.060 0.0274" xyz="-0.002 0 0.0153" rgba="0.12 0.12 0.13 1"/>
+            <xacro:jetson_block name="ports" size="0.020 0.076 0.016" xyz="0.040 0 0.0096" rgba="0.65 0.65 0.68 1"/>
+            <xacro:jetson_block name="header" size="0.005 0.051 0.0025" xyz="${header_x} 0 0.00285" rgba="0.03 0.03 0.03 1"/>
+            <collision>
+                <origin xyz="0 0 0.0145"/>
+                <geometry><box size="0.100 0.080 0.029"/></geometry>
+            </collision>
+            <inertial>
+                <origin xyz="0 0 0.0145"/>
+                <mass value="0.233"/>
+                <inertia ixx="${0.233*(0.080*0.080+0.029*0.029)/12}" ixy="0" ixz="0"
+                         iyy="${0.233*(0.100*0.100+0.029*0.029)/12}" iyz="0"
+                         izz="${0.233*(0.100*0.100+0.080*0.080)/12}"/>
+            </inertial>
+        </link>
+        <joint name="jetson_joint" type="fixed">
+            <origin xyz="${joint_origin_xyz[0]} ${joint_origin_xyz[1]} ${joint_origin_xyz[2] + jetson_standoff}"/>
+            <parent link="${parent}"/>
+            <child link="jetson_link"/>
+        </joint>
+
+        <xacro:jetson_standoff_at name="jetson_standoff_front_left" x="0.043" y="0.029"/>
+        <xacro:jetson_standoff_at name="jetson_standoff_front_right" x="0.043" y="-0.029"/>
+        <xacro:jetson_standoff_at name="jetson_standoff_back_left" x="-0.043" y="0.029"/>
+        <xacro:jetson_standoff_at name="jetson_standoff_back_right" x="-0.043" y="-0.029"/>
+
+        <link name="qwiic_phat_link">
+            <visual>
+                <origin rpy="0 0 ${pi/2}"/>
+                <geometry>
+                    <mesh filename="package://jetbot_sim/meshes/boards/qwiic_phat.obj"/>
+                </geometry>
+            </visual>
+            <xacro:box_inertial mass="0.008" x="0.0305" y="0.065" z="0.0016"/>
+        </link>
+        <joint name="qwiic_phat_joint" type="fixed">
+            <origin xyz="${phat_x} 0 ${phat_z}"/>
+            <parent link="jetson_link"/>
+            <child link="qwiic_phat_link"/>
+        </joint>
+    </xacro:macro>
+
+    <xacro:macro name="jetson_standoff_at" params="name x y">
+        <link name="${name}">
+            <visual>
+                <geometry><cylinder radius="0.0025" length="${jetson_standoff}"/></geometry>
+                <material name="jetson_brass"><color rgba="0.8 0.65 0.2 1"/></material>
+            </visual>
+            <xacro:cylinder_inertial mass="0.002" radius="0.0025" length="${jetson_standoff}"/>
+        </link>
+        <joint name="${name}_joint" type="fixed">
+            <origin xyz="${x} ${y} ${-jetson_standoff / 2}"/>
+            <parent link="jetson_link"/>
+            <child link="${name}"/>
+        </joint>
+    </xacro:macro>
+</robot>

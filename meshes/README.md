@@ -6,7 +6,7 @@ These files are third-party work, or made from it, and keep their own licenses.
 
 Made from SparkFun's hardware design files by `tools/eagle2obj.py`, which changes
 them: it adds component bodies with typical heights and colours, draws the Micro
-OLED panel, and leaves out text objects and the SparkFun and OSHW logos. The board
+OLED panel, puts the pHAT's socket underneath, and leaves out text objects and the SparkFun and OSHW logos. The board
 files and the meshes are [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 (see `boards/LICENSE.md`), copyright SparkFun Electronics. SparkFun does not
 endorse this project.

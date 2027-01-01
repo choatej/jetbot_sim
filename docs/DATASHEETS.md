@@ -11,10 +11,10 @@ model takes from each is noted. Parts are listed in [BOM.md](BOM.md).
 | Proximity sensor, VCNL4040 | [datasheet](https://www.vishay.com/docs/84274/vcnl4040.pdf) | 20 cm reach. SparkFun board mesh. |
 | Qwiic motor driver | [hookup guide](https://learn.sparkfun.com/tutorials/hookup-guide-for-the-qwiic-motor-driver), [DRV8835](https://www.ti.com/lit/ds/symlink/drv8835.pdf) | Board mesh, not placed. |
 | Micro OLED, LCD-14532 | [SSD1306](https://cdn.sparkfun.com/assets/learn_tutorials/3/0/8/SSD1306.pdf) | Board mesh, not placed. |
-| Qwiic pHAT v2.0 | [dimensions](https://cdn.sparkfun.com/assets/6/1/a/7/a/SparkFun_Qwiic_pHAT_v20_Board_Dimensions.png) | Board mesh, not placed. |
+| Qwiic pHAT v2.0 | [dimensions](https://cdn.sparkfun.com/assets/6/1/a/7/a/SparkFun_Qwiic_pHAT_v20_Board_Dimensions.png) | Board mesh, on the Jetson's header. |
 | BME680 | [datasheet](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme680-ds001.pdf) | Board mesh, not placed. Gas and weather sensing are not simulated. |
 | Chassis kit v2 | [assembly guide](https://learn.sparkfun.com/tutorials/assembly-guide-for-sparkfun-jetbot-ai-kit-v20/introduction) | No CAD files found. Plain shapes. |
-| Jetson Nano | [NVIDIA download centre](https://developer.nvidia.com/embedded/downloads) (STEP model, needs a developer account) | Plain box. |
+| Jetson Nano | [NVIDIA download centre](https://developer.nvidia.com/embedded/downloads) (STEP model, needs a developer account) | Plain blocks on 20 mm standoffs. |
 
 No CAD model was found for the battery shield, the 18650 cells or the Wi-Fi adapter.
 

@@ -349,8 +349,10 @@ def convert(name):
         quad = rect((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2,
                     max(xs) - min(xs), max(ys) - min(ys))
         material, height = body
+        # the pHAT's socket is fitted underneath, to go on the host's pins
+        below = mirrored or (name == 'qwiic_phat' and package == '2X20')
         z0 = PCB / 2 + 0.05
-        z = (-z0 - height, -z0) if mirrored else (z0, z0 + height)
+        z = (-z0 - height, -z0) if below else (z0, z0 + height)
         mesh.prism(material, [place(*v) for v in quad], *z)
 
     if name == 'micro_oled':
