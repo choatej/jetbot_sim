@@ -100,6 +100,10 @@ Done when the room's outline in RViz matches the real room and turns correctly.
 ## 5. IMU and odometry
 
 - [ ] Publish `/imu/data` from the IMU (it identifies as an MPU9255)
+  - Subtract an accelerometer offset of about +0.026, +0.017, +0.259 g (x, y, z).
+    Measured 2027-01-01, upright and upside down: z read +1.262 and -0.744 g, so
+    the scale is right (1.003). x and y are rougher, as the surfaces may not be level.
+  - Gyroscope bias then: about -0.6, +0.8, -0.3 deg/s. Measure it again at start-up.
 - [ ] Fuse it with wheel odometry using `robot_localization`, in simulation too
 - [ ] Turn one full circle and compare the reported heading
 
