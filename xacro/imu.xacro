@@ -4,16 +4,16 @@
         <link name="${name}_imu_link">
             <visual>
                 <geometry>
-                    <box size="0.026 0.0155 0.002"/>
+                    <box size="0.0155 0.026 0.002"/>
                 </geometry>
                 <material name="green"><color rgba="0.1 0.6 0.2 1"/></material>
             </visual>
             <collision>
                 <geometry>
-                    <box size="0.026 0.0155 0.002"/>
+                    <box size="0.0155 0.026 0.002"/>
                 </geometry>
             </collision>
-            <xacro:box_inertial mass="0.002" x="0.026" y="0.0155" z="0.002"/>
+            <xacro:box_inertial mass="0.002" x="0.0155" y="0.026" z="0.002"/>
         </link>
 
         <joint name="${name}_imu_joint" type="fixed">

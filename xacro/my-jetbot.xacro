@@ -274,11 +274,12 @@
             joint_origin_xyz = "0.0275 -0.02 0.0065"
         />
 
+    <!-- as on the robot: X forward, Y left, Z up -->
     <xacro:imu
         name = "default"
         parent = "standoff15"
         joint_origin_xyz = "-0.005 0.01 0.005"
-        joint_origin_rpy = "0 0 1.5708"
+        joint_origin_rpy = "0 0 0"
     />
 
     <!-- on the camera mount, below the left camera, looking the same way -->
