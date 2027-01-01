@@ -1,6 +1,7 @@
 # Meshes
 
-These files are third-party work, or made from it, and keep their own licenses.
+The board and lidar files are third-party work, or made from it, and keep their own
+licenses.
 
 ## boards/
 
@@ -18,6 +19,11 @@ endorse this project.
 | `micro_oled` (v10) | [Qwiic_Micro_OLED](https://github.com/sparkfun/Qwiic_Micro_OLED) at `c04f7ee` |
 | `qwiic_phat` (v2.0) | [Qwiic_pHat_for_Raspberry_Pi_v20.zip](https://cdn.sparkfun.com/assets/4/0/8/4/1/Qwiic_pHat_for_Raspberry_Pi_v20.zip) |
 | `bme680` | [Qwiic_Environmental_Sensor_BME680](https://github.com/sparkfun/Qwiic_Environmental_Sensor_BME680) at `ff6f1f2` |
+
+## motor/
+
+Made for this project by `tools/dg01d2obj.py` from the dimensions on DAGU's
+[DG01D drawing](https://cdn.sparkfun.com/datasheets/Robotics/DG01D.jpg).
 
 ## rplidar/
 

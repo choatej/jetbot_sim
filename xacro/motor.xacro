@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<!--
+  DAGU DG01D 48:1 gear motor, dimensions from
+  https://cdn.sparkfun.com/datasheets/Robotics/DG01D.jpg
+  The link origin is on the output shaft, midway through the gearbox.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="motor">
+    <xacro:macro name="gear_motor" params="name parent xyz">
+        <link name="${name}_link">
+            <visual>
+                <geometry>
+                    <mesh filename="package://jetbot_sim/meshes/motor/dg01d.obj"/>
+                </geometry>
+            </visual>
+            <!-- the body is 64.2 mm long and reaches 11.2 mm ahead of the shaft -->
+            <collision>
+                <origin xyz="-0.0209 0 0"/>
+                <geometry><box size="0.0642 0.0188 0.0225"/></geometry>
+            </collision>
+            <inertial>
+                <origin xyz="-0.0209 0 0"/>
+                <mass value="0.030"/>
+                <inertia ixx="${0.030*(0.0188*0.0188+0.0225*0.0225)/12}" ixy="0" ixz="0"
+                         iyy="${0.030*(0.0642*0.0642+0.0225*0.0225)/12}" iyz="0"
+                         izz="${0.030*(0.0642*0.0642+0.0188*0.0188)/12}"/>
+            </inertial>
+        </link>
+        <joint name="${name}_joint" type="fixed">
+            <origin xyz="${xyz}"/>
+            <parent link="${parent}"/>
+            <child link="${name}_link"/>
+        </joint>
+    </xacro:macro>
+</robot>

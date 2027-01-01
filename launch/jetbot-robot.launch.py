@@ -11,7 +11,7 @@ MOTOR_ARGS = {
     'left_motor': 'A',
     'invert_left': 'false',
     'invert_right': 'false',
-    'max_wheel_speed': '12.3',
+    'max_wheel_speed': '10.5',
     'min_duty': '0',
 }
 

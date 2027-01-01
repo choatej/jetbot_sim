@@ -88,7 +88,8 @@ The camera lenses are 33.3 mm apart, centre to centre (`stereo_baseline:=`).
 |---|---|---|
 | Masses of battery, Jetson and motors | estimates adding up to the total | `xacro/my-jetbot.xacro` |
 | Camera field of view | 136 degrees horizontal, no distortion | `xacro/camera.xacro` |
-| Top speed and acceleration | 0.4 m/s, 1 m/s^2 (guess) | `config/controllers.yaml` |
+| Top speed | 0.34 m/s, from the motors' rating at an assumed 5 V | `config/controllers.yaml`, `max_wheel_speed` |
+| Acceleration | 1 m/s^2 (guess) | `config/controllers.yaml` |
 | Lidar position and scan height | RPLIDAR C1 in the middle of the top plate, scan frame 163.5 mm above the floor | `xacro/my-jetbot.xacro`, `xacro/rplidar-c1.xacro` |
 | Total weight with the RPLIDAR C1 | 967 g | `test/smoke_test.py` |
 | Rear caster height | set level with the wheels | `caster_ball_joint` |

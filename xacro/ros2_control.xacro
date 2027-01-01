@@ -13,8 +13,8 @@
     <xacro:arg name="left_motor" default="A"/>
     <xacro:arg name="invert_left" default="false"/>
     <xacro:arg name="invert_right" default="false"/>
-    <!-- wheel speed at full duty, rad/s: a guess until measured -->
-    <xacro:arg name="max_wheel_speed" default="12.3"/>
+    <!-- wheel speed at full duty, rad/s: rated no-load speed at 5 V, not measured -->
+    <xacro:arg name="max_wheel_speed" default="10.5"/>
     <xacro:arg name="min_duty" default="0"/>
 
     <xacro:macro name="jetbot_ros2_control">
