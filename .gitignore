@@ -9,3 +9,4 @@
 # Generated files
 frames.gv
 frames.pdf
+__pycache__/

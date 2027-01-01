@@ -5,9 +5,12 @@
     <xacro:include filename="$(find jetbot_sim)/xacro/standoff.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/wheel.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/base-plate.xacro"/>
-    <xacro:include filename="$(find jetbot_sim)/xacro/ydlidar.xacro"/>
+    <xacro:include filename="$(find jetbot_sim)/xacro/rplidar-c1.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/camera.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/imu.xacro"/>
+    <xacro:include filename="$(find jetbot_sim)/xacro/jetson.xacro"/>
+    <xacro:include filename="$(find jetbot_sim)/xacro/motor.xacro"/>
+    <xacro:include filename="$(find jetbot_sim)/xacro/battery.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/reflectance-sensor.xacro"/>
     <xacro:include filename="$(find jetbot_sim)/xacro/ros2_control.xacro"/>
 
@@ -29,25 +32,6 @@
     -->
     <xacro:arg name="camera_down_angle" default="32.7"/>
     <xacro:property name="camera_down_angle" value="${radians($(arg camera_down_angle))}"/>
-
-    <xacro:macro name="part" params="name parent mass size xyz rgba">
-        <link name="${name}_link">
-            <visual>
-                <geometry><box size="${size}"/></geometry>
-                <material name="${name}_colour"><color rgba="${rgba}"/></material>
-            </visual>
-            <collision>
-                <geometry><box size="${size}"/></geometry>
-            </collision>
-            <xacro:box_inertial mass="${mass}" x="${float(size.split()[0])}"
-                                y="${float(size.split()[1])}" z="${float(size.split()[2])}"/>
-        </link>
-        <joint name="${name}_joint" type="fixed">
-            <origin xyz="${xyz}"/>
-            <parent link="${parent}"/>
-            <child link="${name}_link"/>
-        </joint>
-    </xacro:macro>
 
     <!-- on the ground, midway between the wheels: the point the robot turns about -->
     <link name="base_footprint"/>
@@ -226,46 +210,14 @@
         <mu2>0.0</mu2>
     </gazebo>
 
-    <xacro:standoff
-        name = "standoff11"
-        radius = "0.0025"
-        length = "0.033"
-        mass = "0.006"
-        parent = "level3_link"
-        joint_origin_xyz = "-0.025 -0.0315 0.018"
-    />
-
-    <xacro:standoff
-        name = "standoff12"
-        radius = "0.0025"
-        length = "0.033"
-        mass = "0.006"
-        parent = "level3_link"
-        joint_origin_xyz = "-0.025 0.0315 0.018"
-    />
-
-    <xacro:standoff
-        name = "standoff13"
-        radius = "0.0025"
-        length = "0.033"
-        mass = "0.006"
-        parent = "level3_link"
-        joint_origin_xyz = "0.035 -0.0315 0.018"
-    />
-
-    <xacro:standoff
-        name = "standoff14"
-        radius = "0.0025"
-        length = "0.033"
-        mass = "0.006"
-        parent = "level3_link"
-        joint_origin_xyz = "0.035 0.0315 0.018"
-    />
-
-    <xacro:ydlidar
+    <!--
+      Planned mount: middle of the top plate, facing forward. Update once it is
+      fitted. The z offset is half the plate thickness.
+    -->
+    <xacro:rplidar_c1
         name = "default"
-        parent = "standoff14"
-        joint_origin_xyz = "-0.04 -0.032 0.0215"
+        parent = "level3_link"
+        joint_origin_xyz = "${[0, 0, 0.0015]}"
     />
 
     <link name="camera_plate_link">
@@ -322,11 +274,12 @@
             joint_origin_xyz = "0.0275 -0.02 0.0065"
         />
 
+    <!-- as on the robot: X forward, Y left, Z up -->
     <xacro:imu
         name = "default"
         parent = "standoff15"
         joint_origin_xyz = "-0.005 0.01 0.005"
-        joint_origin_rpy = "0 0 1.5708"
+        joint_origin_rpy = "0 0 0"
     />
 
     <!-- on the camera mount, below the left camera, looking the same way -->
@@ -338,17 +291,16 @@
     />
 
     <!--
-      Heavy parts, as plain boxes. Masses are estimates, chosen so the whole
-      robot weighs the measured 953 g.
+      Masses of the battery, Jetson and motors are estimates, chosen so the robot
+      weighed the measured 953 g with its old lidar. With the RPLIDAR C1 the model
+      comes to 967 g; weigh the robot again once it is fitted.
     -->
-    <xacro:part name="battery" parent="base_link" mass="0.150" size="0.098 0.048 0.022"
-                xyz="-0.01 0 0.0125" rgba="0.6 0.2 0.5 1"/>
-    <xacro:part name="jetson" parent="level2_link" mass="0.249" size="0.100 0.080 0.030"
-                xyz="-0.005 0 0.0165" rgba="0.15 0.15 0.15 1"/>
-    <xacro:part name="left_motor" parent="base_link" mass="0.030" size="0.065 0.022 0.019"
-                xyz="${axle_x - 0.02} 0.037 ${axle_z}" rgba="0.9 0.8 0.1 1"/>
-    <xacro:part name="right_motor" parent="base_link" mass="0.030" size="0.065 0.022 0.019"
-                xyz="${axle_x - 0.02} -0.037 ${axle_z}" rgba="0.9 0.8 0.1 1"/>
+    <!-- centred, its back edge level with the back of the 139.54 mm bottom plate -->
+    <xacro:battery parent="base_link"
+                   joint_origin_xyz="${[-0.13954 / 2 + battery_length / 2, 0, 0.0015]}"/>
+    <xacro:jetson parent="level2_link" joint_origin_xyz="${[-0.005, 0, 0.0015]}"/>
+    <xacro:gear_motor name="left_motor" parent="base_link" xyz="${axle_x} 0.037 ${axle_z}"/>
+    <xacro:gear_motor name="right_motor" parent="base_link" xyz="${axle_x} -0.037 ${axle_z}"/>
 
     <xacro:jetbot_ros2_control/>
 </robot>

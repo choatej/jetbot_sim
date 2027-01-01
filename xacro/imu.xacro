@@ -4,16 +4,16 @@
         <link name="${name}_imu_link">
             <visual>
                 <geometry>
-                    <box size="0.026 0.0155 0.002"/>
+                    <box size="0.0155 0.026 0.002"/>
                 </geometry>
                 <material name="green"><color rgba="0.1 0.6 0.2 1"/></material>
             </visual>
             <collision>
                 <geometry>
-                    <box size="0.026 0.0155 0.002"/>
+                    <box size="0.0155 0.026 0.002"/>
                 </geometry>
             </collision>
-            <xacro:box_inertial mass="0.002" x="0.026" y="0.0155" z="0.002"/>
+            <xacro:box_inertial mass="0.002" x="0.0155" y="0.026" z="0.002"/>
         </link>
 
         <joint name="${name}_imu_joint" type="fixed">
@@ -22,6 +22,11 @@
             <origin rpy="${joint_origin_rpy}" xyz="${joint_origin_xyz}" />
         </joint>
 
+        <!--
+          Noise from the MPU-9250 product specification (PS-MPU-9250A-01 rev 1.1),
+          total RMS with the low-pass filter near 92 Hz: gyroscope 0.1 deg/s,
+          accelerometer 8 mg. Bias and drift are not modelled.
+        -->
         <gazebo reference="${name}_imu_link">
             <sensor type="imu" name="${name}_imu">
                 <always_on>true</always_on>
@@ -30,14 +35,14 @@
                 <gz_frame_id>${name}_imu_link</gz_frame_id>
                 <imu>
                     <angular_velocity>
-                        <x><noise type="gaussian"><stddev>0.002</stddev></noise></x>
-                        <y><noise type="gaussian"><stddev>0.002</stddev></noise></y>
-                        <z><noise type="gaussian"><stddev>0.002</stddev></noise></z>
+                        <x><noise type="gaussian"><stddev>0.00175</stddev></noise></x>
+                        <y><noise type="gaussian"><stddev>0.00175</stddev></noise></y>
+                        <z><noise type="gaussian"><stddev>0.00175</stddev></noise></z>
                     </angular_velocity>
                     <linear_acceleration>
-                        <x><noise type="gaussian"><stddev>0.01</stddev></noise></x>
-                        <y><noise type="gaussian"><stddev>0.01</stddev></noise></y>
-                        <z><noise type="gaussian"><stddev>0.01</stddev></noise></z>
+                        <x><noise type="gaussian"><stddev>0.078</stddev></noise></x>
+                        <y><noise type="gaussian"><stddev>0.078</stddev></noise></y>
+                        <z><noise type="gaussian"><stddev>0.078</stddev></noise></z>
                     </linear_acceleration>
                 </imu>
             </sensor>

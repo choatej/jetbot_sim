@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<!--
+  diymore Battery Shield V8 with two 18650 cells, on 5 mm standoffs. The 48 mm
+  width is measured; the 98 mm length, the holder and the standoff positions are
+  approximate.
+
+  battery_link is in the middle of the underside of the circuit board.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="battery">
+    <xacro:property name="battery_standoff" value="0.005"/>
+    <xacro:property name="battery_length" value="0.098"/>
+    <xacro:property name="battery_width" value="0.048"/>
+
+    <!-- joint_origin_xyz is on the top face of the plate, under the middle of the board -->
+    <xacro:macro name="battery" params="parent joint_origin_xyz">
+        <link name="battery_link">
+            <visual>
+                <origin xyz="0 0 0.0008"/>
+                <geometry><box size="${battery_length} ${battery_width} 0.0016"/></geometry>
+                <material name="battery_board"><color rgba="0.04 0.04 0.05 1"/></material>
+            </visual>
+            <visual>
+                <origin xyz="0 0 0.0041"/>
+                <geometry><box size="0.077 0.041 0.005"/></geometry>
+                <material name="battery_holder"><color rgba="0.08 0.08 0.08 1"/></material>
+            </visual>
+            <xacro:cell y="0.0098"/>
+            <xacro:cell y="-0.0098"/>
+            <collision>
+                <origin xyz="0 0 0.011"/>
+                <geometry><box size="${battery_length} ${battery_width} 0.022"/></geometry>
+            </collision>
+            <inertial>
+                <origin xyz="0 0 0.011"/>
+                <mass value="0.146"/>
+                <inertia ixx="${0.146*(battery_width*battery_width+0.022*0.022)/12}" ixy="0" ixz="0"
+                         iyy="${0.146*(battery_length*battery_length+0.022*0.022)/12}" iyz="0"
+                         izz="${0.146*(battery_length*battery_length+battery_width*battery_width)/12}"/>
+            </inertial>
+        </link>
+        <joint name="battery_joint" type="fixed">
+            <origin xyz="${joint_origin_xyz[0]} ${joint_origin_xyz[1]} ${joint_origin_xyz[2] + battery_standoff}"/>
+            <parent link="${parent}"/>
+            <child link="battery_link"/>
+        </joint>
+
+        <xacro:battery_standoff_at name="battery_standoff_front_left" x="0.045" y="0.020"/>
+        <xacro:battery_standoff_at name="battery_standoff_front_right" x="0.045" y="-0.020"/>
+        <xacro:battery_standoff_at name="battery_standoff_back_left" x="-0.045" y="0.020"/>
+        <xacro:battery_standoff_at name="battery_standoff_back_right" x="-0.045" y="-0.020"/>
+    </xacro:macro>
+
+    <!-- one 18650 cell, lying front to back -->
+    <xacro:macro name="cell" params="y">
+        <visual>
+            <origin rpy="0 ${pi/2} 0" xyz="0 ${y} 0.0128"/>
+            <geometry><cylinder radius="0.00925" length="0.065"/></geometry>
+            <material name="battery_cell"><color rgba="0.6 0.2 0.5 1"/></material>
+        </visual>
+    </xacro:macro>
+
+    <xacro:macro name="battery_standoff_at" params="name x y">
+        <link name="${name}">
+            <visual>
+                <geometry><cylinder radius="0.0025" length="${battery_standoff}"/></geometry>
+                <material name="battery_brass"><color rgba="0.8 0.65 0.2 1"/></material>
+            </visual>
+            <xacro:cylinder_inertial mass="0.001" radius="0.0025" length="${battery_standoff}"/>
+        </link>
+        <joint name="${name}_joint" type="fixed">
+            <origin xyz="${x} ${y} ${-battery_standoff / 2}"/>
+            <parent link="battery_link"/>
+            <child link="${name}"/>
+        </joint>
+    </xacro:macro>
+</robot>

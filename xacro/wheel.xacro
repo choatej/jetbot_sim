@@ -29,7 +29,8 @@
             <parent link="${parent}"/>
             <child link="${name}_link"/>
             <axis rpy="0 0 0" xyz="0 1 0"/>
-            <limit effort="1.0" velocity="20.0"/>
+            <!-- DG01D: 800 gf cm, and 90 rpm at 4.5 V taken up to 5 V -->
+            <limit effort="0.078" velocity="10.5"/>
         </joint>
     </xacro:macro>
 </robot>

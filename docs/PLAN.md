@@ -26,7 +26,7 @@ One iteration per session. Start a session with:
 | 0 | Merge the port | no | to do |
 | 1 | Boot the Jetson | yes | to do |
 | 2 | ROS 2 on the Jetson | yes | to do |
-| 3 | Drive the motors | yes | to do |
+| 3 | Drive the motors | yes | in progress |
 | 4 | Lidar | yes | to do |
 | 5 | IMU and odometry | yes | to do |
 | 6 | SLAM and navigation in simulation | no | to do |
@@ -72,12 +72,12 @@ Done when a topic published on the robot can be read on the workstation.
 
 ## 3. Drive the motors
 
-- [ ] Write a `ros2_control` hardware interface for the SparkFun motor driver (I2C)
-- [ ] Select it in place of the Gazebo plugin with a xacro argument, so the
+- [x] Write a `ros2_control` hardware interface for the SparkFun motor driver (I2C)
+- [x] Select it in place of the Gazebo plugin with a xacro argument, so the
       simulation still works
-- [ ] Without encoders, report the commanded speed as the state, or set
+- [x] Without encoders, report the commanded speed as the state, or set
       `open_loop` on `diff_drive_controller`
-- [ ] Stop the motors when commands stop arriving or the node exits
+- [x] Stop the motors when commands stop arriving or the node exits
 - [ ] First run with the wheels off the ground
 - [ ] Measure the lowest speed that moves the robot, the top speed, and any
       left/right mismatch. Put them in the controller config
@@ -86,7 +86,11 @@ Done when keyboard teleop drives the real robot and it stops on release.
 
 ## 4. Lidar
 
-- [ ] Build the YDLIDAR SDK and `ydlidar_ros2_driver` in the robot image
+- [x] Model the RPLIDAR C1 in place of the YDLIDAR X2
+- [ ] Fit the RPLIDAR C1 and add `sllidar_ros2` to the robot image
+      (`docker/lidar.Dockerfile` has a working build for the workstation)
+- [ ] Measure where it ended up and update the model. Check it clears the IMU: in the
+      model their corners overlap
 - [ ] Publish `/scan` in the `laser_frame` frame, as in simulation
 - [ ] Check which way the scan's zero points, and fix the frame if needed
 - [ ] Add a udev rule so the serial device name stays put
@@ -95,7 +99,11 @@ Done when the room's outline in RViz matches the real room and turns correctly.
 
 ## 5. IMU and odometry
 
-- [ ] Publish `/imu/data` from the MPU9250
+- [ ] Publish `/imu/data` from the IMU (it identifies as an MPU9255)
+  - Subtract an accelerometer offset of about +0.026, +0.017, +0.259 g (x, y, z).
+    Measured 2027-01-01, upright and upside down: z read +1.262 and -0.744 g, so
+    the scale is right (1.003). x and y are rougher, as the surfaces may not be level.
+  - Gyroscope bias then: about -0.6, +0.8, -0.3 deg/s. Measure it again at start-up.
 - [ ] Fuse it with wheel odometry using `robot_localization`, in simulation too
 - [ ] Turn one full circle and compare the reported heading
 
@@ -145,3 +153,27 @@ Add dated findings here.
   key already authorised, a Wi-Fi network is saved, and `rtl8821au` is included.
   No ROS or robot libraries are installed system-wide. 116 GB, 13 GB used.
   Not yet booted.
+- 2026-12-23: Jetson reinstalled (hostname `bombur`, JetPack R32.7.1, Docker 24.0.2).
+  Wi-Fi is the TP-Link adapter; the Edimax one dropped incoming traffic. Jazzy containers
+  talk to the workstation with host networking. I2C bus 1: display 0x3D, motor driver
+  0x5D, proximity 0x60, IMU 0x68 (ID 0x73), BME680 0x77.
+- 2026-12-23: motor driver plugin loads on the robot and both controllers activate. Driver
+  failsafe confirmed from its registers. Channel-to-wheel mapping and directions not yet
+  recorded; no drive command has been sent through ROS yet.
+- 2026-12-29: motors replaced; both spin on channels A and B when driven directly over I2C
+  (one new motor had a bad connector pin). They are not mounted yet, so left/right and
+  direction still need calibrating (`left_motor`, `invert_left`, `invert_right`). Driving
+  through ROS is still untested. The robot is now `bombur.agile-coder.org` (192.168.0.126).
+- 2026-12-29: drive test through ROS with unmounted motors: 0.28 m/s on `/cmd_vel` commanded
+  8.62 rad/s on both wheels, stopped 0.73 s after the last command (timeout plus ramp), and
+  the driver was disabled after shutdown. No encoders; the owner watched both motors run
+  smoothly and stop.
+- 2026-12-30: RPLIDAR C1 tested on the workstation over USB: 460800 baud, model ID 0x41,
+  firmware 1.02, `/scan` at 10 Hz with `sllidar_c1_launch.py`. Stable port:
+  `/dev/serial/by-id/usb-Silicon_Labs_CP2102N_USB_to_UART_Bridge_Controller_160499d9b231f11187bd8f5f30d20014-if00-port0`
+- 2026-12-31: with positive voltage the right wheel runs in reverse and the left wheel
+  forward. The plan is to fix this in the wiring at the motor driver (not done yet), so
+  check before also setting `invert_left` or `invert_right`.
+- 2026-12-31: considering a rigid printed bar to put the cameras 8 cm apart (optional
+  10 cm holes), keeping the downward tilt and the proximity sensor. After fitting it,
+  set `stereo_baseline` and recalibrate.

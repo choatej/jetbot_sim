@@ -1,0 +1,16 @@
+newmtl gearbox
+Ka 0.95 0.8 0.1
+Kd 0.95 0.8 0.1
+Ks 0.2 0.2 0.2
+newmtl can
+Ka 0.62 0.63 0.65
+Kd 0.62 0.63 0.65
+Ks 0.2 0.2 0.2
+newmtl strap
+Ka 0.88 0.88 0.84
+Kd 0.88 0.88 0.84
+Ks 0.2 0.2 0.2
+newmtl shaft
+Ka 0.8 0.8 0.82
+Kd 0.8 0.8 0.82
+Ks 0.2 0.2 0.2

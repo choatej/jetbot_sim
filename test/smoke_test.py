@@ -120,11 +120,11 @@ def main():
     height = lens.transform.translation.z
     check(abs(height - 0.100) < 0.002, f'camera lens is {height * 1000:.1f} mm above the floor')
     lidar = buffer.lookup_transform('base_footprint', 'laser_frame', rclpy.time.Time()).transform.translation.z
-    check(abs(lidar - 0.1935) < 0.002, f'lidar window is {lidar * 1000:.1f} mm above the floor')
+    check(abs(lidar - 0.1635) < 0.002, f'lidar window is {lidar * 1000:.1f} mm above the floor')
     urdf = subprocess.run(['xacro', os.path.join(get_package_share_directory('jetbot_sim'), 'xacro',
                                                  'my-jetbot.xacro')], capture_output=True, text=True).stdout
     mass = sum(float(m) for m in re.findall(r'<mass value="([^"]+)"', urdf))
-    check(abs(mass - 0.953) < 0.005, f'robot weighs {mass * 1000:.0f} g')
+    check(abs(mass - 0.967) < 0.005, f'robot weighs {mass * 1000:.0f} g')
 
     before, odom_before = true_pose(), last['/odom'].pose.pose.position.x
     spin(0.1)
