@@ -1,4 +1,11 @@
+
+# IDEs
 .vscode
 .idea
+
+# local-only
+.local
+
+# Generated files
 frames.gv
 frames.pdf
